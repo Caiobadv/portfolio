@@ -84,7 +84,16 @@ export const education = {
     en: "I started in 2022.2 and finished in 2026.1. My thesis, on forecasting vehicle inflation, was defended in July 2026.",
   } as L,
   thesisSlug: "tcc-inflacao-veiculos" as const,
+  // fontes: declaração de monitoria de PIF (2024.1); edital de monitoria 2024.2 e material da monitoria de BD (set/2024 a jan/2025)
   roles: [
+    {
+      title: { pt: "Monitor de Banco de Dados", en: "Teaching assistant, Databases" } as L,
+      period: "2024.2",
+      body: {
+        pt: "Ajudei a corrigir as atividades de modelagem conceitual e lógica e tirei dúvidas da turma.",
+        en: "I helped grade the conceptual and logical modeling assignments and answered the class's questions.",
+      } as L,
+    },
     {
       title: { pt: "Monitor de Programação Imperativa e Funcional", en: "Teaching assistant, Imperative and Functional Programming" } as L,
       period: "2024.1",
