@@ -1,28 +1,77 @@
-# Portfolio — Caio Barreto de Albuquerque
+# Portfólio · Caio Barreto de Albuquerque
 
-Site estático single-page em PT-BR. HTML + CSS puros, zero build step. Publicado na Vercel. Redesign de junho/2026 vindo do Claude Design (material de trabalho em `claude-design/`, fora do git): formato "editorial de engenharia", com case studies em vez de cards.
+Site bilíngue (PT na raiz, EN em `/en`) refeito do zero em dezembro de 2026. Mostra o trabalho como case studies com prints reais, diagramas de arquitetura interativos e números com fonte.
 
-## Arquivos
+Leia também o `AGENTS.md`: este Next.js (16.5) muda APIs em relação ao que você conhece. A documentação certa está em `node_modules/next/dist/docs/`.
 
-- `index.html`: página única (hero, case 01 flagship, cases 02-05, stack em 4 grupos, sobre, contato)
-- `styles.css`: todo o estilo; tokens no `:root`
-- `script.js`: mínimo (ano do rodapé + copiar e-mail)
-- `favicon.svg`, `og.png`: assets (og.png gerado com PIL + Space Grotesk baixada em /tmp; layout com listras diagonais)
+## Stack
 
-## Regras inegociáveis
+- Next.js 16.5 (App Router, `cacheComponents`, `partialPrefetching`), React 19.3 (`ViewTransition`), TypeScript, Tailwind 4 (`@tailwindcss/turbopack`).
+- Fontes via `next/font/google`: Mona Sans (eixo `wdth`) e Geist Mono.
+- Hero em WebGL2 próprio (`src/components/field/`), sem biblioteca 3D.
+- Imagens Open Graph geradas com `next/og` (`src/lib/og.tsx`).
+- Use **npm** (o pnpm está quebrado nesta máquina).
 
-1. **Zero framework, build step ou lib de JS.** Única dependência externa: Google Fonts (Space Grotesk 500/600, Newsreader 400 + itálico, IBM Plex Mono 400/500), autorizada pelo Caio no redesign. Se um dia cortar, self-host woff2 subset latin.
-2. **Nunca inventar fatos, números ou métricas.** Toda copy vem de fonte real (repos públicos e privados do Caio, READMEs, ou do próprio Caio). Sem dado real: placeholder `[MÉTRICA: o que medir]` no componente `.metric`, nunca número chutado.
-3. Posicionamento: **engenheiro de software**; na kinid (identidade digital do ativo imobiliário) e construindo de ponta a ponta o produto de IA para hotelaria (case 01; nome CloudIn não aparece na copy do case por decisão de design). **Nunca "founder/fundador".**
-4. Design: dark "editorial de engenharia" rubro-negro. Tokens: `--accent #E84A50` (texto/acentos, AA) e `--accent-deep #C52613` (vermelho oficial do Flamengo: botão primário, barra 3px, ::selection). Duas superfícies (`--bg #0A0A0C`, `--bg-raise #0F0F13`). Vermelho NUNCA em texto corrido nem fundo de bloco de leitura. Alusão ao Flamengo apenas visual (paleta + listras 135° aria-hidden): **zero menção verbal, escudo ou asset do clube**. Sem animação de entrada; só transição de hover. Layout sem media queries (flex-wrap + clamp); única exceção: esconder `.stripes` em telas < 720px para decoração nunca ficar atrás de texto.
-5. Acessibilidade: HTML semântico, contraste AA (cinza mínimo `--faint #8A8A93`; #71717A foi reprovado em auditoria), foco visível 2px em tudo, skip-link, decorações aria-hidden, `alt` em imagem nova.
-6. Página total < 200KB com fontes incluídas (og.png fora do critical path).
-7. **Nunca usar travessão (—) em nenhum texto.** Reestruturar com vírgula, dois-pontos, ponto ou "·".
-8. Clichês banidos: "apaixonado por tecnologia", "transformando ideias em realidade", "movido a desafios", emojis decorativos.
+```bash
+npm run dev          # http://localhost:3000
+npm run build
+npm run lint
+npx tsc --noEmit
+```
 
-## Estrutura dos cases
+## Onde fica cada coisa
 
-Anatomia (HANDOFF do Claude Design): `.case` flex-wrap com `.case-meta` (CASE nº, CONTEXTO/STATUS, CÓDIGO, STACK) + `.case-body` (título, subtítulo serifado itálico, PROBLEMA → DECISÕES TÉCNICAS numeradas → RESULTADO, métricas). Fontes dos fatos por case: 01 repo local `~/Desktop/CLOUDIN/cloudin_hotel_chat_project`, 02 `reinvent-flow-mvp` (privado), 03 `TCC` (privado; números RMSE 0,8333 vs 1,0387 são do `documentacao/README.md`), 04 `cloudin-reserva-hotel` (privado), 05 `Segmenta-oIA` (público, único com link).
+- `src/content/cases.ts`: os 6 cases, na ordem da home (texto PT/EN, números, decisões, arquitetura, galeria). O primeiro (Esquadro) é o destaque: só ele tem `sectors` e `coverPhone`. `src/content/slugs.ts` repete os slugs para o `next.config.ts`; mantenha os dois em sincronia (o dev avisa se não estiverem).
+- `src/content/profile.ts`: bio, experiência, formação (CESAR: monitoria, projetos de disciplina), outros projetos (Superstar Tour, Reinvent Flow, Agente de vagas), ferramentas.
+- `src/i18n/dictionary.ts`: textos de interface PT/EN (precisam ter as mesmas chaves). `src/i18n/config.ts`: `href`, `caseHref`, URLs absolutas.
+- `src/assets/work/<projeto>/*.webp`: prints, importados estaticamente (o next/image calcula tamanho e blur).
+- `src/app/[lang]/`: home (`page.tsx`), case (`work/[slug]`), currículo para imprimir (`cv`), 404 (`not-found.tsx` + catch-all `[...rest]`), OG (`opengraph-image.tsx`).
+- `src/app/`: `sitemap.ts`, `robots.ts`, `llms.txt/route.ts`, `icon.svg`, `apple-icon.tsx`.
+- `src/app/globals.css`: tokens e todo o estilo dos componentes.
+
+## Rotas e idiomas
+
+| Público | Interno |
+| --- | --- |
+| `/`, `/cv` | `/pt`, `/pt/cv` |
+| `/projetos/<slug>` | `/pt/work/<slug>` |
+| `/en`, `/en/cv` | iguais |
+| `/en/projects/<slug>` | `/en/work/<slug>` |
+
+- As rewrites estão em `next.config.ts`; os caminhos internos redirecionam (308) para os públicos.
+- O `next.config.ts` lê `slugs.ts` só ao subir: depois de criar um slug, reinicie o `npm run dev` (senão o case novo dá 404).
+- A rewrite de case só casa slugs que existem, para slug errado responder 404 de verdade.
+- A rewrite `afterFiles` manda qualquer primeiro segmento que não seja `pt`/`en` para dentro de `/pt`. **Não remova:** sem ela o layout raiz renderiza com idioma inválido e o roteador entra em loop de prefetch (milhares de requisições por segundo).
+- O 404 usa `<a>` em vez de `<Link>` pelo mesmo motivo de prefetch.
+
+## Regras de conteúdo (inegociáveis)
+
+1. **Nunca inventar fatos, números ou métricas.** Todo `Metric` tem `source` (arquivo, repo, documento). Sem dado real, não entra.
+2. **"Cofundador" ("co-founder") só para o Esquadro**, a pedido do Caio. Em nenhum outro lugar "founder" ou "fundador".
+3. **Nunca travessão (—)** em texto nenhum. Use vírgula, dois-pontos, ponto ou "·". `grep -rn "—" src` precisa dar 0.
+4. Clichês banidos: "apaixonado por tecnologia", "transformando ideias em realidade", "movido a desafios", emojis decorativos.
+5. Não nomear clientes, hotéis, hóspedes nem concorrentes. Prints só com dados de demonstração. Nada de telefone.
+6. O repositório é **público**: nada de segredo, `.env`, ID de conta ou nome de documento interno no código.
+7. O texto em inglês é tradução fiel do português, não outra versão dos fatos.
+
+## Design
+
+- Rubro-negro sóbrio: preto levemente quente e o vermelho do escudo do Flamengo como acento. Tokens em OKLCH no `@theme` do `globals.css`.
+  - `--color-brand` (#cc2823): preenchimentos e texto grande; texto branco em cima dá 5,4:1.
+  - `--color-signal` (#f77367): vermelho claro para texto pequeno, ícones e pontos (7:1 no fundo).
+  - Vermelho nunca indica erro; foco é neutro (claro). O contato é o único bloco todo vermelho, com listras pretas.
+- Cada case tem uma cor (`tint` em `cases.ts`), usada no campo vetorial, nos números e nos detalhes. Os tons são separados por claridade e têm croma baixo, para não brigar com o vermelho nem confundir daltônicos.
+- Tipografia fluida (`--t-*` com `clamp`), Mona Sans larga nos títulos, Geist Mono nos rótulos.
+- Movimento: revelação por scroll em CSS (`animation-timeline`), View Transitions entre páginas, diagrama com autoplay. Tudo respeita `prefers-reduced-motion`.
+- Acessibilidade: contraste AA, foco visível, skip-link, `alt` em toda imagem, região rolável com foco, axe sem violações.
+
+## Verificação antes de commit
+
+1. `npx tsc --noEmit`, `npm run lint` e `npm run build` sem erro.
+2. Conferir em 375 px e 1440 px, com e sem movimento reduzido, console sem erros.
+3. `grep -rn "—" src` dá 0.
+4. Links externos com `target="_blank" rel="noopener noreferrer"`.
+5. Slug novo: acrescentar em `cases.ts` e `slugs.ts`.
 
 ## Deploy
 
@@ -30,16 +79,7 @@ Anatomia (HANDOFF do Claude Design): `.case` flex-wrap com `.case-meta` (CASE n�
 vercel --prod
 ```
 
-Produção: **https://caiobarreto.com.br** (domínio próprio no registro.br, anuidade R$ 40; nameservers ns1/ns2.vercel-dns.com; www também ativo). `og:image`, `og:url` e `canonical` apontam para esse domínio em URL absoluta. O endereço https://portfolio-xi-eight-byzzeubxff.vercel.app segue servindo o mesmo conteúdo. Repo: https://github.com/Caiobadv/portfolio (push manual; Vercel ainda não conectada ao GitHub). O domínio próprio comprova as 15h de atividades complementares (CESAR School).
-
-## Pendências
-
-1. 5 placeholders `[MÉTRICA: ...]` aguardando dados reais (3 no case 01, 1 no case 02, 1 no case 05).
-2. Versão EN: copy completa pronta no `claude-design/handoff/HANDOFF.md` seção 5.1 (estrutura `en/index.html` + hreflang). Implementar quando o Caio pedir.
-
-## Verificação antes de qualquer commit
-
-- Abrir local: `python3 -m http.server 8000` e testar em 375px e 1440px.
-- Zero erro no console.
-- Links externos com `rel="noopener" target="_blank"`.
-- `grep -c "—"` em index.html deve dar 0.
+- Só com o OK do Caio. O `vercel.json` fixa o framework como Next.js (o projeto na Vercel nasceu como site estático).
+- Produção: https://caiobarreto.com.br (domínio no registro.br, DNS na Vercel). O domínio próprio comprova as 15 h de atividades complementares da CESAR School.
+- Repo: https://github.com/Caiobadv/portfolio (push manual; a Vercel não está ligada ao GitHub).
+- `claude-design/` é o material do redesign anterior, fora do git e ignorado pelo lint.

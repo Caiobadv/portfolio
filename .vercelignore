@@ -1,0 +1,6 @@
+# o CLI da Vercel não lê o .gitignore: o que não vai para o build fica de fora aqui
+claude-design/
+.claude/
+scripts/shots.json
+*.log
+.env*
