@@ -11,7 +11,7 @@ const CELL_H = 124;
 const NODE_W = 190;
 const NODE_H = 66;
 
-type Labels = { step: string; prev: string; next: string; play: string; pause: string; overview: string };
+type Labels = { step: string; prev: string; next: string; play: string; pause: string; overview: string; text: string };
 
 type Props = {
   data: Architecture;
@@ -244,6 +244,14 @@ export function ArchitectureDiagram({ data, locale, tint, mode = "interactive", 
               {labels.next}
             </button>
           </div>
+          <details className="arch-text">
+            <summary>{labels.text}</summary>
+            <ol>
+              {data.steps.map((st, i) => (
+                <li key={i}>{st[locale]}</li>
+              ))}
+            </ol>
+          </details>
         </div>
       ) : null}
     </div>

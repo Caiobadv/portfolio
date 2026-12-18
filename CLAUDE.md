@@ -15,9 +15,13 @@ Leia também o `AGENTS.md`: este Next.js (16.5) muda APIs em relação ao que vo
 ```bash
 npm run dev          # http://localhost:3000
 npm run build
-npm run lint
-npx tsc --noEmit
+npm run check        # tsc + lint + regras de conteúdo (scripts/check-content.mjs)
+npm run test:e2e     # Playwright contra o build: rotas, idiomas, 404, redirects, axe WCAG 2.2, reflow a 320 px
+npm run cv:pdf       # regera public/caio-barreto-{curriculo,resume}.pdf (precisa do build no ar na porta 3100)
 ```
+
+- Os testes ficam em `tests/` e sobem o `next start` sozinhos (porta 3100; reaproveitam um servidor já no ar). Localmente usam o Chrome instalado; no CI, o Chromium do Playwright.
+- O CI (`.github/workflows/ci.yml`) roda `check`, `build` e `test:e2e` em todo push e PR. O Dependabot abre PRs semanais de dependências.
 
 ## Onde fica cada coisa
 
@@ -27,6 +31,8 @@ npx tsc --noEmit
 - `src/assets/work/<projeto>/*.webp`: prints, importados estaticamente (o next/image calcula tamanho e blur).
 - `src/app/[lang]/`: home (`page.tsx`), case (`work/[slug]`), currículo para imprimir (`cv`), 404 (`not-found.tsx` + catch-all `[...rest]`), OG (`opengraph-image.tsx`).
 - `src/app/`: `sitemap.ts`, `robots.ts`, `llms.txt/route.ts`, `icon.svg`, `apple-icon.tsx`.
+- `src/lib/jsonld.tsx`: dados estruturados (ProfilePage na home e no CV, Article + BreadcrumbList nos cases).
+- `public/*.pdf`: currículo em PDF. **Depois de mexer em `cases.ts`, `profile.ts` ou no dicionário do CV, rode `npm run cv:pdf`** (o PDF não se atualiza sozinho).
 - `src/app/globals.css`: tokens e todo o estilo dos componentes.
 
 ## Rotas e idiomas
@@ -62,16 +68,17 @@ npx tsc --noEmit
   - Vermelho nunca indica erro; foco é neutro (claro). O contato é o único bloco todo vermelho, com listras pretas.
 - Cada case tem uma cor (`tint` em `cases.ts`), usada no campo vetorial, nos números e nos detalhes. Os tons são separados por claridade e têm croma baixo, para não brigar com o vermelho nem confundir daltônicos.
 - Tipografia fluida (`--t-*` com `clamp`), Mona Sans larga nos títulos, Geist Mono nos rótulos.
-- Movimento: revelação por scroll em CSS (`animation-timeline`), View Transitions entre páginas, diagrama com autoplay. Tudo respeita `prefers-reduced-motion`.
+- Movimento: revelação por scroll em CSS (`animation-timeline`), View Transitions entre páginas, diagrama com autoplay, barra de leitura nos cases. Tudo respeita `prefers-reduced-motion`, e o hero tem botão de pausar (WCAG 2.2.2): movimento automático novo precisa de controle de pausa.
+- Evitar clichês de template: relógio ao vivo, ponto pulsando, cursor customizado, botão magnético, preloader, marquee de logos.
 - Acessibilidade: contraste AA, foco visível, skip-link, `alt` em toda imagem, região rolável com foco, axe sem violações.
 
 ## Verificação antes de commit
 
-1. `npx tsc --noEmit`, `npm run lint` e `npm run build` sem erro.
-2. Conferir em 375 px e 1440 px, com e sem movimento reduzido, console sem erros.
-3. `grep -rn "—" src` dá 0.
-4. Links externos com `target="_blank" rel="noopener noreferrer"`.
-5. Slug novo: acrescentar em `cases.ts` e `slugs.ts`.
+1. `npm run check`, `npm run build` e `npm run test:e2e` sem erro. O `check` já confere travessão, clichês, "cofundador" fora do Esquadro, `target="_blank"` sem `rel`, slugs em sincronia, número sem `source` e chaves PT/EN do dicionário.
+2. Olhar as telas em 375 px e 1440 px (os testes não julgam aparência).
+3. Slug novo: acrescentar em `cases.ts` e `slugs.ts`.
+4. Conteúdo mudou: atualizar `CONTENT_UPDATED` em `src/lib/site.ts` (sitemap, JSON-LD e rodapé) e rodar `npm run cv:pdf`.
+5. O `source` de cada número é para auditoria e fica no repositório público: descreva a fonte ("documento interno da Kinid: revisão de 29/09/2026"), sem nome de arquivo interno, branch ou repositório privado.
 
 ## Deploy
 

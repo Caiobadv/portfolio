@@ -8,7 +8,10 @@ import { getDictionary } from "@/i18n/dictionary";
 import { cases, getCase, localizeNumber } from "@/content/cases";
 import type { Shot } from "@/content/types";
 import { Frame } from "@/components/frame";
+import { Zoomable } from "@/components/zoomable";
 import { ArchitectureDiagram } from "@/components/architecture";
+import { caseStudy, JsonLd } from "@/lib/jsonld";
+import { site } from "@/lib/site";
 
 /**
  * A página inteira depende do slug (não há casca compartilhada que valha a pena),
@@ -34,8 +37,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/work/[slug
       canonical: absoluteCase(l, slug),
       languages: { "pt-BR": absoluteCase("pt", slug), en: absoluteCase("en", slug), "x-default": absoluteCase("pt", slug) },
     },
-    openGraph: { type: "article", title, description, url: absoluteCase(l, slug) },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { type: "article", title: `${title} · ${site.name}`, description, url: absoluteCase(l, slug) },
+    twitter: { card: "summary_large_image", title: `${title} · ${site.name}`, description },
   };
 }
 
@@ -50,17 +53,48 @@ function Block({ label, children, id }: { label: string; children: ReactNode; id
   );
 }
 
-function Gallery({ shots, locale }: { shots: Shot[]; locale: Locale }) {
+/**
+ * Resumo e resultado: a primeira frase vira o lead grande e o resto vai em texto corrido.
+ * Antes o parágrafo inteiro (até 130 palavras) ficava no tamanho do lead e virava um paredão.
+ */
+const SENTENCE_END = /(?<=[.!?])\s+(?=[A-ZÀ-ÚÉÓ"“0-9])/u;
+
+function Lead({ text }: { text: string }) {
+  const i = text.search(SENTENCE_END);
+  const first = i === -1 ? text : text.slice(0, i);
+  const rest = i === -1 ? "" : text.slice(i).trim();
+  return (
+    <>
+      <p className="case-lead">{first}</p>
+      {rest ? <p className="prose-x case-lead-rest">{rest}</p> : null}
+    </>
+  );
+}
+
+function Caption({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <figcaption>
+      <span className="fig-n">Fig. {n}</span>
+      {children}
+    </figcaption>
+  );
+}
+
+type ZoomLabels = { zoom: string; close: string };
+
+function Gallery({ shots, locale, labels }: { shots: Shot[]; locale: Locale; labels: ZoomLabels }) {
   const phones = shots.filter((s) => s.frame === "phone");
   const wide = shots.filter((s) => s.frame !== "phone");
   return (
     <div className="gallery">
       {phones.length ? (
         <div className="gallery-phones">
-          {phones.map((s) => (
+          {phones.map((s, i) => (
             <figure key={s.src.src} className="gallery-fig" data-reveal>
-              <Frame shot={s} locale={locale} sizes="(min-width: 1024px) 18rem, 45vw" />
-              {s.caption ? <figcaption>{s.caption[locale]}</figcaption> : null}
+              <Zoomable shot={s} locale={locale} label={labels.zoom} closeLabel={labels.close}>
+                <Frame shot={s} locale={locale} sizes="(min-width: 1024px) 18rem, 45vw" />
+              </Zoomable>
+              {s.caption ? <Caption n={i + 1}>{s.caption[locale]}</Caption> : null}
             </figure>
           ))}
         </div>
@@ -73,12 +107,14 @@ function Gallery({ shots, locale }: { shots: Shot[]; locale: Locale }) {
               className={`gallery-fig${i === 0 && wide.length % 2 === 1 ? " is-wide" : ""}`}
               data-reveal
             >
-              <Frame
-                shot={s}
-                locale={locale}
-                sizes={i === 0 && wide.length % 2 === 1 ? "(min-width: 1024px) 70vw, 100vw" : "(min-width: 1024px) 35vw, 100vw"}
-              />
-              {s.caption ? <figcaption>{s.caption[locale]}</figcaption> : null}
+              <Zoomable shot={s} locale={locale} label={labels.zoom} closeLabel={labels.close}>
+                <Frame
+                  shot={s}
+                  locale={locale}
+                  sizes={i === 0 && wide.length % 2 === 1 ? "(min-width: 1024px) 70vw, 100vw" : "(min-width: 1024px) 35vw, 100vw"}
+                />
+              </Zoomable>
+              {s.caption ? <Caption n={phones.length + i + 1}>{s.caption[locale]}</Caption> : null}
             </figure>
           ))}
         </div>
@@ -102,6 +138,7 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
   return (
     <ViewTransition enter="page" exit="page" default="none">
       <main className="case-page" style={{ ["--tint" as string]: c.tint }}>
+        <div className="case-progress" aria-hidden="true" />
         <header className="container-x case-hero">
           <Link href={`${href(l, "/")}#work`.replace("//#", "/#")} className="case-back label" transitionTypes={["nav-back"]}>
             <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -116,7 +153,10 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
             <span aria-hidden="true" className="cf-dot" />
             {c.org} · {c.year}
           </p>
-          <h1 className="case-title">{c.title[l]}</h1>
+          {/* nome de produto igual nos dois idiomas: o tradutor do navegador não deve traduzir ("Esquadro", "Vitrine") */}
+          <h1 className="case-title" translate={c.title.pt === c.title.en ? "no" : undefined}>
+            {c.title[l]}
+          </h1>
           <p className="case-tagline">{c.tagline[l]}</p>
 
           <dl className="case-meta">
@@ -182,7 +222,7 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
 
         <div className="container-x case-body">
           <Block label={t.case.overview} id="overview">
-            <p className="case-lead">{c.summary[l]}</p>
+            <Lead text={c.summary[l]} />
           </Block>
 
           <Block label={t.case.problem} id="problem">
@@ -211,12 +251,12 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
 
           {c.gallery?.length ? (
             <Block label={t.case.screens} id="screens">
-              <Gallery shots={c.gallery} locale={l} />
+              <Gallery shots={c.gallery} locale={l} labels={{ zoom: t.case.zoom, close: t.nav.close }} />
             </Block>
           ) : null}
 
           <Block label={t.case.result} id="result">
-            <p className="case-lead">{c.result[l]}</p>
+            <Lead text={c.result[l]} />
             {c.metrics?.length ? (
               <dl className="case-metrics">
                 {c.metrics.map((m) => (
@@ -237,6 +277,26 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
           ) : null}
         </div>
 
+        <aside className="container-x case-contact" aria-labelledby="case-contact-title">
+          <p id="case-contact-title" className="case-contact-title">
+            {c.slug === "esquadro" ? t.case.talkEsquadro : t.case.talk}
+          </p>
+          <div className="case-contact-actions">
+            <a href={`mailto:${site.email}`} className="btn-signal">
+              {t.contact.write}
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M4 12L12 4M6 4h6v6" />
+              </svg>
+            </a>
+            <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="link-u">
+              LinkedIn ↗
+            </a>
+            <a href={href(l, "/cv")} className="link-u">
+              {t.nav.cv}
+            </a>
+          </div>
+        </aside>
+
         <nav className="container-x case-next" aria-label={t.case.nextCase}>
           <Link
             href={caseHref(l, next.slug)}
@@ -244,11 +304,14 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
             style={{ ["--tint" as string]: next.tint }}
             transitionTypes={["nav-forward"]}
           >
-            <span className="label">{t.case.nextCase}</span>
+            <span className="label">
+              {t.case.nextCase} · {String(cases.indexOf(next) + 1).padStart(2, "0")} / {String(cases.length).padStart(2, "0")}
+            </span>
             <span className="case-next-title">{next.title[l]}</span>
             <span className="case-next-tag">{next.tagline[l]}</span>
           </Link>
         </nav>
+        <JsonLd data={caseStudy(l, c)} />
       </main>
     </ViewTransition>
   );

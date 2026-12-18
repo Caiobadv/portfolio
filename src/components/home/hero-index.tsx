@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useFieldFocus } from "@/components/field/focus";
 
-type Item = { slug: string; title: string; href: string; tint: string; year: string };
+type Item = { slug: string; title: string; href: string; tint: string; kind: string };
 
 /** Índice do hero: passar o mouse (ou focar) numa linha acende o cluster correspondente no campo. */
 export function HeroIndex({ items, label }: { items: Item[]; label: string }) {
@@ -27,7 +27,7 @@ export function HeroIndex({ items, label }: { items: Item[]; label: string }) {
               <span className="hero-index-n">{String(i + 1).padStart(2, "0")}</span>
               <span className="hero-index-dot" aria-hidden="true" />
               <span className="hero-index-title">{it.title}</span>
-              <span className="hero-index-year">{it.year}</span>
+              <span className="hero-index-year">{it.kind}</span>
             </Link>
           </li>
         ))}

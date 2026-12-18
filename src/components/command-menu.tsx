@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { caseHref, href } from "@/i18n/config";
@@ -10,17 +10,37 @@ import { otherLocalePath } from "./lang-switch";
 
 const OPEN_EVENT = "cmdk:open";
 
-export function CommandTrigger({ label }: { label: string }) {
+/** Mac mostra ⌘, os outros mostram Ctrl. No servidor assume Mac (troca sem piscar no cliente). */
+const noop = () => () => {};
+function useIsMac() {
+  return useSyncExternalStore(
+    noop,
+    () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent),
+    () => true,
+  );
+}
+
+/** No desktop mostra o atalho (⌘K); no celular, onde não há teclado nem a navegação do topo, vira "Menu". */
+export function CommandTrigger({ label, menuLabel }: { label: string; menuLabel: string }) {
+  const mac = useIsMac();
   return (
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
       title={label}
-      className="label inline-flex h-8 items-center gap-1.5 rounded-full border border-line-2 px-2.5 text-fg-2 transition-colors duration-200 hover:border-fg-3 hover:text-fg"
+      className="label inline-flex h-8 items-center gap-1.5 rounded-full border border-line-2 px-2.5 text-fg-2 transition-[color,border-color,scale] duration-200 hover:border-fg-3 hover:text-fg active:scale-97"
     >
       <span className="sr-only">{label} </span>
-      <kbd className="font-mono">⌘</kbd>
-      <kbd className="font-mono">K</kbd>
+      <span className="inline-flex items-center gap-1.5 md:hidden">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <path d="M2.5 5h11M2.5 11h11" />
+        </svg>
+        {menuLabel}
+      </span>
+      <span className="hidden items-center gap-1.5 md:inline-flex" aria-hidden="true">
+        <kbd className="font-mono">{mac ? "⌘" : "Ctrl"}</kbd>
+        <kbd className="font-mono">K</kbd>
+      </span>
     </button>
   );
 }
@@ -33,20 +53,31 @@ type Item = {
   run: () => void;
 };
 
-/** Busca simples por subsequência (tolerante a acento). */
+/** Busca tolerante a acento, com ranking: começo do nome > começo de palavra > trecho > dica > subsequência. */
 function norm(s: string) {
   return s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
-function matches(q: string, text: string) {
-  if (!q) return true;
-  const t = norm(text);
+function subsequence(q: string, t: string) {
   let i = 0;
-  for (const ch of norm(q)) {
+  for (const ch of q) {
     i = t.indexOf(ch, i);
     if (i === -1) return false;
     i++;
   }
   return true;
+}
+const words = (t: string) => t.split(/[\s·/()-]+/);
+function score(query: string, item: Item) {
+  const q = norm(query.trim());
+  if (!q) return 1;
+  const label = norm(item.label);
+  const rest = norm(`${item.hint ?? ""} ${item.group}`);
+  if (label.startsWith(q)) return 100;
+  if (words(label).some((w) => w.startsWith(q))) return 80;
+  if (label.includes(q)) return 60;
+  if (words(rest).some((w) => w.startsWith(q))) return 40;
+  if (q.length > 2 && subsequence(q, label)) return 20;
+  return 0;
 }
 
 export function CommandMenu({
@@ -125,10 +156,23 @@ export function CommandMenu({
     ];
   }, [cases, go, locale, pathname, t]);
 
-  const filtered = useMemo(
-    () => items.filter((i) => matches(q, `${i.label} ${i.hint ?? ""} ${i.group}`)),
-    [items, q],
-  );
+  const filtered = useMemo(() => {
+    if (!q.trim()) return items;
+    // grupos na ordem do melhor resultado de cada um; dentro do grupo, por pontuação
+    const groupIndex = new Map<string, number>();
+    items.forEach((it, i) => groupIndex.set(it.group, groupIndex.get(it.group) ?? i));
+    const scored = items.map((it, i) => ({ it, i, s: score(q, it) })).filter((x) => x.s > 0);
+    const best = new Map<string, number>();
+    for (const x of scored) best.set(x.it.group, Math.max(best.get(x.it.group) ?? 0, x.s));
+    scored.sort(
+      (a, b) =>
+        best.get(b.it.group)! - best.get(a.it.group)! ||
+        groupIndex.get(a.it.group)! - groupIndex.get(b.it.group)! ||
+        b.s - a.s ||
+        a.i - b.i,
+    );
+    return scored.map((x) => x.it);
+  }, [items, q]);
 
   // abrir: ⌘K / Ctrl+K / "/" / evento do botão
   useEffect(() => {

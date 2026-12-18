@@ -122,6 +122,11 @@ export function VectorField({ clusters, colors, accent, queryLabel, scopeLabel }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // pausa pedida pelo botão do hero
+  useEffect(() => {
+    renderer.current?.setPaused(focus.paused);
+  }, [focus.paused]);
+
   // foco vindo de fora (hover na lista de projetos)
   useEffect(() => {
     const idx = focus.slug ? clusters.findIndex((c) => c.id === focus.slug) : -1;

@@ -12,8 +12,8 @@ export const bio: { lede: L; body: L[] } = {
   },
   body: [
     {
-      pt: "Sou cofundador do Esquadro, um sistema de gestão de manutenção que a gente adapta para cada cliente. Ele roda numa indústria desde julho de 2026 e, desde dezembro, também num hotel. A parte técnica é toda minha.",
-      en: "I'm a co-founder of Esquadro, a maintenance management system we adapt to each customer. It has run in a factory since July 2026 and, since December, in a hotel too. The technical side is all mine.",
+      pt: "Sou cofundador do Esquadro, um sistema de gestão de manutenção. Ele roda numa indústria desde julho de 2026 e, desde dezembro, também num hotel. A parte técnica é toda minha; meu sócio cuida da manutenção e das vendas.",
+      en: "I'm a co-founder of Esquadro, a maintenance management system. It has run in a factory since July 2026 and, since December, in a hotel too. The technical side is all mine; my partner handles maintenance know-how and sales.",
     },
     {
       pt: "Também sou tech lead na Kinid Tech, onde escrevi a maior parte do backend, do PMS de hotelaria e do Halugo Concierge. Me formei em Ciência da Computação na CESAR School em 2026.",
@@ -29,15 +29,15 @@ export const experience: ExperienceItem[] = [
     role: { pt: "Cofundador e engenheiro", en: "Co-founder and engineer" },
     period: { pt: "jul 2026 · hoje", en: "Jul 2026 · now" },
     body: {
-      pt: "Sistema de gestão de manutenção que a gente adapta para cada cliente. Está numa indústria e num hotel, e tem módulos prontos para aeroporto e condomínio. Escrevi a plataforma inteira: API, painel, app do técnico que funciona sem sinal, app Android e assistente de IA.",
-      en: "A maintenance management system we adapt to each customer. It runs in a factory and in a hotel, and has modules ready for airports and condominiums. I wrote the whole platform: API, web app, a technician app that works with no signal, Android app and AI assistant.",
+      pt: "Escrevi a plataforma inteira: API, painel, app do técnico que funciona sem sinal, app Android e assistente de IA. Cada setor entra como um módulo, e o cliente só vê o dele.",
+      en: "I wrote the whole platform: API, web app, a technician app that works with no signal, Android app and AI assistant. Each sector comes in as a module, and each customer only sees their own.",
     },
     tags: ["Next.js", "FastAPI", "RLS", "PWA"],
   },
   {
     org: "Kinid Tech",
     role: { pt: "Tech lead", en: "Tech lead" },
-    period: { pt: "2026 · hoje", en: "2026 · now" },
+    period: { pt: "mai 2026 · hoje", en: "May 2026 · now" },
     body: {
       pt: "Plataforma imobiliária e hoteleira. Migrei o backend do Firebase para FastAPI e Postgres na AWS e sou o principal autor dele (1.796 commits, 69%). Escrevi a maior parte do PMS e do Halugo Concierge, fiz a distribuição de leads e as integrações do Vitrine e cuido da infraestrutura e do deploy.",
       en: "Real-estate and hospitality platform. I moved the backend from Firebase to FastAPI and Postgres on AWS and I'm its main author (1,796 commits, 69%). I wrote most of the PMS and Halugo Concierge, built Vitrine's lead distribution and integrations, and run the infrastructure and deployment.",

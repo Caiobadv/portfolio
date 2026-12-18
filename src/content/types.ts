@@ -52,6 +52,8 @@ export type CaseStudy = {
   slug: CaseSlug;
   /** rótulo curto (cluster do campo vetorial, índice) */
   short: string;
+  /** tipo de trabalho em poucas palavras (índice do hero): ajuda quem procura backend, IA ou produto */
+  kind: L;
   /** organização onde o trabalho aconteceu */
   org: string;
   title: L;

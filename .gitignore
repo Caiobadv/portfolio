@@ -49,3 +49,7 @@ claude-design/
 
 # alvos de captura (podem apontar para ambientes privados)
 scripts/shots.json
+
+# testes
+/test-results/
+/playwright-report/

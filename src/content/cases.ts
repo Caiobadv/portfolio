@@ -46,10 +46,11 @@ export const cases: CaseStudy[] = [
     slug: "esquadro",
     org: "Esquadro",
     short: "Esquadro",
+    kind: { pt: "Produto próprio · ponta a ponta", en: "Own product · end to end" },
     title: { pt: "Esquadro", en: "Esquadro" },
     tagline: {
       pt: "Sistema de gestão de manutenção que a gente adapta para cada cliente. Começou numa indústria, já está num hotel e tem módulos prontos para aeroporto e condomínio.",
-      en: "A maintenance management system we adapt to each customer. It started in a factory, is already running in a hotel and has modules ready for airports and condominiums.",
+      en: "A maintenance management system we adapt to each customer. It started in a factory, is already running in a hotel and has modules ready for airports and residential buildings.",
     },
     year: "2026",
     role: {
@@ -86,13 +87,13 @@ export const cases: CaseStudy[] = [
     sectors: [
       { name: { pt: "Indústria", en: "Industry" }, state: { pt: "em uso desde jul/2026", en: "in use since Jul 2026" }, live: true },
       { name: { pt: "Hotel", en: "Hotels" }, state: { pt: "em uso desde dez/2026", en: "in use since Dec 2026" }, live: true },
-      { name: { pt: "Aeroporto", en: "Airports" }, state: { pt: "módulo pronto", en: "module ready" }, live: false },
-      { name: { pt: "Condomínio", en: "Condominiums" }, state: { pt: "módulo pronto", en: "module ready" }, live: false },
+      { name: { pt: "Aeroporto", en: "Airports" }, state: { pt: "módulo pronto, sem cliente ainda", en: "module ready, no customer yet" }, live: false },
+      { name: { pt: "Condomínio", en: "Residential buildings" }, state: { pt: "módulo pronto, sem cliente ainda", en: "module ready, no customer yet" }, live: false },
     ],
     tint: "#f46f64",
     highlights: [
       { value: "9", label: { pt: "dias entre o primeiro commit e o primeiro cliente pagante", en: "days between the first commit and the first paying customer" }, source: "git log --reverse (690db4e, 07/07/2026); empresa do cliente criada em 16/07/2026" },
-      { value: "4", label: { pt: "setores com módulo próprio: indústria, hotel, aeroporto e condomínio", en: "sectors with their own module: industry, hotels, airports and condominiums" }, source: "migrations 0020 (hotelaria), 0021-0027 (PCM aeroporto), 0029-0035 (condomínios)" },
+      { value: "4", label: { pt: "setores com módulo próprio: indústria, hotel, aeroporto e condomínio", en: "sectors with their own module: industry, hotels, airports and residential buildings" }, source: "migrations 0020 (hotelaria), 0021-0027 (PCM aeroporto), 0029-0035 (condomínios)" },
       { value: "78/79", label: { pt: "tabelas isoladas por Row Level Security no Postgres", en: "tables isolated by Row Level Security in Postgres" }, source: "backend/app/models.py TenantScoped; 0001_initial.py" },
     ],
     summary: {
@@ -224,6 +225,7 @@ export const cases: CaseStudy[] = [
         frame: "browser",
         url: "…/preventivas",
         alt: { pt: "Lista de preventivas vencidas e próximas.", en: "List of overdue and upcoming preventive tasks." },
+        caption: { pt: "Preventivas vencidas e as próximas, por ativo.", en: "Overdue and upcoming preventive tasks, by asset." },
       },
     ],
     result: {
@@ -232,11 +234,11 @@ export const cases: CaseStudy[] = [
     },
     next: {
       pt: "Falta publicar o app na Play Store e levar os módulos de aeroporto e condomínio para clientes reais.",
-      en: "Still to do: publish the app on the Play Store and take the airport and condominium modules to real customers.",
+      en: "Still to do: publish the app on the Play Store and take the airport and residential-building modules to real customers.",
     },
     metrics: [
-      { value: "172", label: { pt: "commits entre julho e dezembro de 2026", en: "commits between July and December 2026" }, source: "git log --all --oneline | wc -l (cacio)" },
-      { value: "46", label: { pt: "módulos de API", en: "API modules" }, source: "backend/app/routers (branch aws-kinid, sem __init__)" },
+      { value: "172", label: { pt: "commits entre julho e dezembro de 2026", en: "commits between July and December 2026" }, source: "git log --all --oneline | wc -l (repositório do Esquadro)" },
+      { value: "46", label: { pt: "módulos de API", en: "API modules" }, source: "backend/app/routers (sem __init__)" },
       { value: "3/19 → 19/19", label: { pt: "tarefas certas: modelo antigo vs o escolhido", en: "tasks passed: old model vs the one chosen" }, source: "backend/app/config.py L67-73" },
     ],
     sources: [
@@ -249,6 +251,7 @@ export const cases: CaseStudy[] = [
     slug: "pms-halugo",
     org: "Kinid Tech",
     short: "PMS",
+    kind: { pt: "Backend · hotelaria", en: "Backend · hospitality" },
     title: { pt: "PMS Halugo", en: "Halugo PMS" },
     tagline: {
       pt: "O sistema de gestão de hotel (PMS) da Halugo: reservas, recepção, conta do hóspede, canais de venda, limpeza, manutenção e relatórios.",
@@ -256,12 +259,12 @@ export const cases: CaseStudy[] = [
     },
     year: "2026",
     role: {
-      pt: "Tech lead na Kinid Tech · entrei em set/2026 e passei a escrever a maior parte do sistema",
-      en: "Tech lead at Kinid Tech · joined in Sep 2026 and went on to write most of the system",
+      pt: "Tech lead na Kinid Tech · entrei no PMS em set/2026 e passei a escrever a maior parte dele",
+      en: "Tech lead at Kinid Tech · joined the PMS in Sep 2026 and went on to write most of it",
     },
     context: {
-      pt: "Kinid Tech. O PMS foi começado por outro engenheiro da equipe. Entrei em 22/09/2026 com uma análise do projeto e, a partir de outubro, assumi a maior parte do desenvolvimento.",
-      en: "Kinid Tech. The PMS was started by another engineer on the team. I joined on Sep 22, 2026 with an analysis of the project and, from October on, took over most of the development.",
+      pt: "Kinid Tech. O PMS foi começado por outro engenheiro da equipe. Entrei nele em 22/09/2026 com uma análise do projeto e, a partir de outubro, assumi a maior parte do desenvolvimento.",
+      en: "Kinid Tech. The PMS was started by another engineer on the team. I joined it on Sep 22, 2026 with an analysis of the project and, from October on, took over most of the development.",
     },
     status: {
       pt: "No ar · demonstração com hotel fictício",
@@ -279,9 +282,9 @@ export const cases: CaseStudy[] = [
     },
     tint: "#e9b276",
     highlights: [
-      { value: "183", label: { pt: "commits no PMS entre 22/09 e 02/10, nos primeiros dias no projeto", en: "commits to the PMS between Sep 22 and Oct 2, my first days on the project" }, source: "documento interno da Kinid: relatório de execução de 02/10/2026, p.2 (111 backend, 72 frontend)" },
-      { value: "7", label: { pt: "defeitos reais achados na revisão da conta do hóspede, um deles uma diária cobrada em dobro", en: "real defects caught by the guest-account review, one of them a night charged twice" }, source: "kinid-backend AGENTS.md, Portões de qualidade" },
+      { value: "7", label: { pt: "defeitos reais achados na revisão da conta do hóspede, um deles uma diária cobrada em dobro", en: "real defects caught by the guest-account review, one of them a night charged twice" }, source: "documento interno da Kinid: regras de qualidade do backend" },
       { value: "81", label: { pt: "telas revisadas uma a uma, num documento de 277 páginas", en: "screens reviewed one by one, in a 277-page document" }, source: "documento interno da Kinid: revisão tela a tela de 29/09/2026" },
+      { value: "183", label: { pt: "commits no PMS entre 22/09 e 02/10, nos primeiros dias no projeto", en: "commits to the PMS between Sep 22 and Oct 2, my first days on the project" }, source: "documento interno da Kinid: relatório de execução de 02/10/2026, p.2 (111 backend, 72 frontend)" },
     ],
     summary: {
       pt: "O PMS é onde o hotel trabalha o dia inteiro: reservas e calendário, recepção, conta do hóspede, fechamento do dia, limpeza, manutenção, tarifas e os canais de venda, como Booking e Airbnb. Ele foi começado por outro engenheiro. Entrei em setembro de 2026 para ajudar e, a partir de outubro, passei a escrever a maior parte dele: o channel manager, a conta do hóspede e o fechamento diário, o importador de dados, a manutenção, os painéis de relatório e o manual dentro do produto.",
@@ -396,6 +399,7 @@ export const cases: CaseStudy[] = [
         frame: "browser",
         url: "…/reservas",
         alt: { pt: "Lista de reservas com código, hóspede, unidade, datas, total, canal e situação.", en: "Booking list with code, guest, unit, dates, total, channel and status." },
+        caption: { pt: "Reservas com canal de origem e situação, com dados de demonstração.", en: "Bookings with source channel and status, using demo data." },
       },
     ],
     result: {
@@ -412,7 +416,7 @@ export const cases: CaseStudy[] = [
       { value: "8", label: { pt: "relatórios nos painéis, além da visão geral", en: "dashboard reports, besides the overview" }, source: "documento interno da Kinid: revisão dos painéis de 20/10/2026" },
     ],
     sources: [
-      "kinid-backend origin/main AGENTS.md (Channel manager do PMS; Portões de qualidade)",
+      "documento interno da Kinid: regras do backend (channel manager do PMS; qualidade)",
       "git log origin/main -- 'app/**/*halugo*' (por autor e mês)",
       "documento interno da Kinid: relatório de execução de 02/10/2026",
     ],
@@ -422,6 +426,7 @@ export const cases: CaseStudy[] = [
     slug: "halugo-concierge",
     org: "Kinid Tech",
     short: "Concierge",
+    kind: { pt: "IA · WhatsApp", en: "AI · WhatsApp" },
     title: { pt: "Halugo Concierge", en: "Halugo Concierge" },
     tagline: {
       pt: "Assistente de IA que atende o hóspede no site e no WhatsApp do hotel, cota com preço real e fecha a pré-reserva com link de pagamento.",
@@ -455,9 +460,9 @@ export const cases: CaseStudy[] = [
     },
     tint: "#e9daae",
     highlights: [
-      { value: "118", label: { pt: "módulos no núcleo, sem dependência entre eles", en: "core modules, with no dependencies between them" }, source: "BE-AGENTS Atendimento (Onda A); app/services/atendimento" },
-      { value: "1.796", label: { pt: "commits meus no backend da Kinid (69% do total)", en: "of my commits in the Kinid backend (69% of the total)" }, source: "git shortlog origin/main kinidapp-backend" },
+      { value: "1.001/1.263", label: { pt: "itens iguais ou melhores que a ferramenta anterior", en: "items equal or better than the previous tool" }, source: "documento interno da Kinid: revisão de paridade de 06/12/2026" },
       { value: "40", label: { pt: "conversas de teste rodam a cada mudança", en: "test conversations run on every change" }, source: "documento interno da Kinid: publicação de 15/12/2026" },
+      { value: "1.796", label: { pt: "commits meus no backend da Kinid (69% do total)", en: "commits of mine in the Kinid backend, 69% of the total" }, source: "git shortlog no repositório do backend da Kinid" },
     ],
     summary: {
       pt: "A rede de 7 hotéis do grupo pagava uma ferramenta de mercado para ter chat com IA e uma central de WhatsApp. Em outubro de 2026 recebi uma lista de 32 requisitos e construí uma versão nossa, ligada ao PMS. A assistente responde no site e no WhatsApp oficial do hotel, consulta preço e disponibilidade, abre a pré-reserva e manda o link de pagamento, que cai na conta do próprio hotel. A equipe acompanha as conversas num monitor ao vivo e pode assumir qualquer uma delas.",
@@ -580,11 +585,11 @@ export const cases: CaseStudy[] = [
     },
     metrics: [
       { value: "399", label: { pt: "rotas de API no módulo", en: "API routes in the module" }, source: "git grep halugo_atendimento* route decorators" },
-      { value: "1.001/1.263", label: { pt: "itens iguais ou melhores que a ferramenta anterior", en: "items equal or better than the previous tool" }, source: "documento interno da Kinid: revisão de paridade de 06/12/2026" },
+      { value: "118", label: { pt: "módulos no núcleo, sem dependência entre eles", en: "core modules, with no dependencies between them" }, source: "documento interno da Kinid: arquitetura do atendimento; código do serviço de atendimento" },
       { value: "7", label: { pt: "hotéis na rede que pediu o produto", en: "hotels in the network that asked for it" }, source: "documento interno da Kinid: plano de 16/11/2026" },
     ],
     sources: [
-      "kinid-backend origin/main AGENTS.md (Atendimento Onda A–K)",
+      "documento interno da Kinid: fases do atendimento",
       "documento interno da Kinid: publicação de 15/12/2026",
       "documento interno da Kinid: apresentação de 02/10/2026",
     ],
@@ -594,6 +599,7 @@ export const cases: CaseStudy[] = [
     slug: "vitrine",
     org: "Kinid Tech",
     short: "Vitrine",
+    kind: { pt: "CRM · WhatsApp e Meta", en: "CRM · WhatsApp and Meta" },
     title: { pt: "Vitrine", en: "Vitrine" },
     tagline: {
       pt: "CRM e site para corretores e imobiliárias, com distribuição automática de leads pelo WhatsApp e anúncios da Meta entrando direto no funil.",
@@ -625,7 +631,7 @@ export const cases: CaseStudy[] = [
     },
     tint: "#99d8b6",
     highlights: [
-      { value: "208", label: { pt: "entregas contadas no código entre maio e setembro, 98 pedidas pelo cliente", en: "deliveries counted in the code between May and September, 98 requested by the customer" }, source: "documento interno da Kinid: levantamento de valor de 16/09/2026, p.1" },
+      { value: "208", label: { pt: "entregas contadas no código entre maio e setembro, 98 pedidas pelo cliente", en: "changes shipped between May and September, counted in the code; 98 were customer requests" }, source: "documento interno da Kinid: levantamento de valor de 16/09/2026, p.1" },
       { value: "4.087", label: { pt: "testes automatizados cobrindo essas entregas", en: "automated tests covering those deliveries" }, source: "documento interno da Kinid: levantamento de valor de 16/09/2026" },
       { value: "6.277", label: { pt: "leads contados no quadro do CRM, que antes somava só os 4.000 mais recentes", en: "leads counted on the CRM board, which used to add up only the 4,000 most recent" }, source: "documento interno da Kinid: levantamento de valor de 16/09/2026" },
     ],
@@ -738,6 +744,7 @@ export const cases: CaseStudy[] = [
         frame: "browser",
         url: "…/painel",
         alt: { pt: "Visão geral da imobiliária com corretores, imóveis ativos e o funil de cada corretor.", en: "Agency overview with agents, active listings and each agent's funnel." },
+        caption: { pt: "Visão da imobiliária: corretores, imóveis ativos e o funil de cada um.", en: "Agency view: agents, active listings and each one's funnel." },
       },
     ],
     result: {
@@ -750,12 +757,12 @@ export const cases: CaseStudy[] = [
     },
     metrics: [
       { value: "432", label: { pt: "rotas de API do Vitrine", en: "Vitrine API routes" }, source: "git grep vitrine* route decorators (origin/main)" },
-      { value: "204", label: { pt: "commits meus nos arquivos do Vitrine no backend (o outro engenheiro: 171)", en: "of my commits to Vitrine's backend files (the other engineer: 171)" }, source: "git log origin/main --format=%an -- vitrine files" },
-      { value: "15/09", label: { pt: "aprovação do app na revisão da Meta (2026)", en: "app approved in Meta's review (2026)" }, source: "documento interno da Kinid: pós-verificação Meta de 15/12/2026" },
+      { value: "204", label: { pt: "commits meus nos arquivos do Vitrine no backend (o outro engenheiro: 171)", en: "commits of mine to Vitrine's backend files (the other engineer: 171)" }, source: "git log origin/main --format=%an -- vitrine files" },
+      { value: "15/09", label: { pt: "aprovação do app na revisão da Meta (2026)", en: "app approved in Meta's review (2026)" }, source: "documento interno da Kinid: relatório pós-verificação da Meta (15/12/2026), que registra a aprovação de 15/09/2026" },
     ],
     sources: [
       "documento interno da Kinid: levantamento de valor do Vitrine de 16/09/2026",
-      "git log origin/main (kinidapp-backend, kinidapp) por autor",
+      "git log nos repositórios da Kinid, por autor",
     ],
   },
 
@@ -763,6 +770,7 @@ export const cases: CaseStudy[] = [
     slug: "cloudin-ia",
     org: "CloudIn",
     short: "CloudIn IA",
+    kind: { pt: "IA · voz e AWS", en: "AI · voice and AWS" },
     title: { pt: "IA do CloudIn", en: "CloudIn AI" },
     tagline: {
       pt: "Backend de IA para hotéis. Cada hotel tem a própria base de conhecimento, o hóspede pergunta por texto ou voz, a IA controla o quarto e há limites para a conta da OpenAI não estourar.",
@@ -878,7 +886,7 @@ export const cases: CaseStudy[] = [
     metrics: [
       { value: "48", label: { pt: "rotas na API", en: "API routes" }, source: "grep route decorators app/" },
       { value: "3", label: { pt: "idiomas, por texto e por voz", en: "languages, by text and by voice" }, source: "chat.py; /v1/audio-chat" },
-      { value: "34", label: { pt: "versões publicadas entre março e maio de 2026", en: "releases shipped between March and May 2026" }, source: "deploy_v2..v36.zip (v19 ausente)" },
+      { value: "34", label: { pt: "versões publicadas entre março e maio de 2026", en: "releases shipped between March and May 2026" }, source: "pacotes de deploy v2 a v36 (v19 ausente)" },
     ],
     sources: ["runbook interno do CloudIn (diagnóstico de 503)"],
   },
@@ -887,6 +895,7 @@ export const cases: CaseStudy[] = [
     slug: "tcc-inflacao-veiculos",
     org: "CESAR School",
     short: "TCC",
+    kind: { pt: "ML · séries temporais", en: "ML · time series" },
     title: { pt: "Previsão da inflação de veículos", en: "Forecasting vehicle inflation" },
     tagline: {
       pt: "Meu TCC em Ciência da Computação: modelos econométricos e de machine learning para prever o IPCA de automóveis novos no Brasil.",
@@ -913,7 +922,7 @@ export const cases: CaseStudy[] = [
     highlights: [
       { value: "−19,1%", label: { pt: "de erro (RMSE) em relação ao modelo ingênuo", en: "error (RMSE) compared with the naive model" }, source: "resultados_modelagem/34_tabela_final_comparativa.csv (0,8407 vs 1,0387)" },
       { value: "132", label: { pt: "meses de dados de 5 fontes oficiais", en: "months of data from 5 official sources" }, source: "documentacao/README.md L81-92" },
-      { value: "3", label: { pt: "vazamentos de dados achados e corrigidos na auditoria", en: "data leaks found and fixed in the audit" }, source: "TCC/CLAUDE.md L56; deck slide 7" },
+      { value: "3", label: { pt: "vazamentos de dados achados e corrigidos na auditoria", en: "data leaks found and fixed in the audit" }, source: "notas do repositório do TCC; apresentação da defesa, slide 7" },
     ],
     summary: {
       pt: "Prever o preço do carro novo ajuda montadora, concessionária e Banco Central. Montei um painel mensal de janeiro de 2015 a dezembro de 2025 com 9 variáveis em quatro grupos (juros e crédito, câmbio e preços relacionados, produção e emplacamentos, atividade econômica) e comparei 7 modelos em horizontes de 1, 3 e 6 meses. Além de ver qual modelo erra menos, eu queria saber qual supera o modelo ingênuo com significância estatística.",
@@ -990,18 +999,19 @@ export const cases: CaseStudy[] = [
         src: tHeat,
         frame: "bare",
         alt: { pt: "Mapa de calor dos p-valores do teste de Diebold-Mariano entre modelos e horizontes.", en: "Heatmap of Diebold-Mariano p-values across models and horizons." },
-        caption: { pt: "Diebold-Mariano: só a combinação é significativa, a 10%, em 6 meses.", en: "Diebold-Mariano: only the combination is significant, at 10%, at 6 months." },
+        caption: { pt: "Diebold-Mariano: só a combinação é significativa, a 10%, em 6 meses.", en: "Diebold-Mariano: only the combination is significant, at 10%, at 6 months (chart in Portuguese)." },
       },
       {
         src: tSub,
         frame: "bare",
         alt: { pt: "Comparação do erro dos modelos por subperíodo, antes e depois da pandemia.", en: "Model error by sub-period, before and after the pandemic." },
-        caption: { pt: "Com o treino congelado em 2019, o LASSO erra 22% menos que o modelo ingênuo.", en: "With training frozen at 2019, LASSO errs 22% less than the naive model." },
+        caption: { pt: "Com o treino congelado em 2019, o LASSO erra 22% menos que o modelo ingênuo.", en: "With training frozen at 2019, LASSO errs 22% less than the naive model (chart in Portuguese)." },
       },
       {
         src: tSerie,
         frame: "bare",
         alt: { pt: "Série do IPCA de automóveis novos com a previsão do modelo final.", en: "New-car CPI series with the final model's forecast." },
+        caption: { pt: "IPCA de automóveis novos e a previsão do modelo final (gráfico do TCC, em português).", en: "New-car CPI and the final model's forecast (chart in Portuguese)." },
       },
     ],
     result: {

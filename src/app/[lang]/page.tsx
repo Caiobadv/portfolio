@@ -10,10 +10,12 @@ import { bio, education, experience, sideProjects, stackGroups, superstarExtra }
 import { site } from "@/lib/site";
 import { FieldFocusProvider } from "@/components/field/focus";
 import { VectorField, type VectorFieldCluster } from "@/components/field/vector-field";
+import { MotionToggle } from "@/components/field/motion-toggle";
 import { HeroIndex } from "@/components/home/hero-index";
 import { CaseFeature } from "@/components/home/case-feature";
 import { CopyEmail } from "@/components/copy-email";
 import { Frame } from "@/components/frame";
+import { JsonLd, profilePage } from "@/lib/jsonld";
 
 /** Posição de cada projeto no campo vetorial (espaço do mundo ~[-1.4, 1.4]). */
 const FIELD: Record<string, { center: [number, number, number]; spread: number; count: number }> = {
@@ -87,6 +89,7 @@ export default async function Home() {
         <About locale={l} t={t} />
         <Education locale={l} t={t} />
         <Contact locale={l} t={t} />
+        <JsonLd data={profilePage(l, "/")} />
       </main>
     </ViewTransition>
   );
@@ -120,10 +123,13 @@ function Hero({
             <span className="hero-pulse" aria-hidden="true" />
             {t.hero.kicker}
           </p>
-          <p className="hero-hint">
-            <span className="hide-coarse">{t.hero.hint}</span>
-            <span className="show-coarse">{t.hero.hintTouch}</span>
-          </p>
+          <div className="hero-aside">
+            <p className="hero-hint">
+              <span className="hide-coarse">{t.hero.hint}</span>
+              <span className="show-coarse">{t.hero.hintTouch}</span>
+            </p>
+            <MotionToggle pauseLabel={t.hero.pause} playLabel={t.hero.play} noun={t.hero.motion} />
+          </div>
         </div>
 
         <div className="hero-bottom">
@@ -132,6 +138,28 @@ function Hero({
           </h1>
           <div className="hero-side">
             <p className="hero-lede">{t.hero.lede}</p>
+            <ul className="hero-links" aria-label={t.contact.label}>
+              <li>
+                <a href={`mailto:${site.email}`} className="link-u">
+                  {t.hero.email}
+                </a>
+              </li>
+              <li>
+                <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="link-u">
+                  LinkedIn ↗
+                </a>
+              </li>
+              <li>
+                <a href={site.github} target="_blank" rel="noopener noreferrer" className="link-u">
+                  GitHub ↗
+                </a>
+              </li>
+              <li>
+                <a href={href(locale, "/cv")} className="link-u">
+                  {t.nav.cv}
+                </a>
+              </li>
+            </ul>
             <HeroIndex
               label={t.hero.index}
               items={cases.map((c) => ({
@@ -139,7 +167,7 @@ function Hero({
                 title: c.title[locale],
                 href: caseHref(locale, c.slug),
                 tint: c.tint,
-                year: c.year,
+                kind: c.kind[locale],
               }))}
             />
           </div>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { href } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
-import { LocalClock } from "./local-clock";
 import { LangSwitch } from "./lang-switch";
 import { CommandTrigger } from "./command-menu";
 import { HeaderShell } from "./header-shell";
@@ -48,9 +47,11 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 md:ml-2">
-          <LocalClock label={t.status.local} />
+          <span className="label hidden pr-2 sm:inline">
+            {t.status.local} <span className="text-fg-2">· UTC−3</span>
+          </span>
           <LangSwitch locale={locale} label={t.nav.lang} short={t.nav.langShort} />
-          <CommandTrigger label={t.nav.command} />
+          <CommandTrigger label={t.nav.command} menuLabel={t.nav.menu} />
         </div>
       </div>
     </HeaderShell>

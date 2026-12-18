@@ -75,6 +75,8 @@ html {
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   scrollbar-gutter: stable;
+  /* âncoras e foco por Tab param abaixo do cabeçalho fixo (WCAG 2.4.11) */
+  scroll-padding-top: calc(var(--header-h) + 1rem);
 }
 
 body {
@@ -211,15 +213,18 @@ body::after {
   background: var(--color-line);
 }
 
+/* link: sublinhado discreto em repouso (não depende só da cor, WCAG 1.4.1), cheio no hover */
 .link-u {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 0% 1px;
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  transition: background-size 0.35s var(--ease-out);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+  transition:
+    text-decoration-color 0.2s,
+    color 0.2s;
 }
 .link-u:hover {
-  background-size: 100% 1px;
+  text-decoration-color: currentColor;
 }
 
 /* =========================================================
@@ -282,6 +287,11 @@ body::after {
   border-radius: 50%;
   background: var(--c);
   box-shadow: 0 0 12px var(--c);
+}
+@media (pointer: coarse) {
+  .field-hud {
+    display: none !important;
+  }
 }
 .field-hud {
   position: absolute;
@@ -484,6 +494,18 @@ body::after {
     radial-gradient(90% 70% at 0% 100%, oklch(0.145 0.004 25 / 0.9) 0%, transparent 60%),
     linear-gradient(to top, var(--color-bg) 0%, transparent 26%);
 }
+/* no celular o texto ocupa quase toda a tela: o véu sobe para os pontos não passarem por cima da leitura */
+@media (max-width: 63.99rem) {
+  .hero-veil {
+    background: linear-gradient(
+      to top,
+      var(--color-bg) 0%,
+      oklch(0.16 0.004 25 / 0.92) 52%,
+      oklch(0.16 0.004 25 / 0.55) 66%,
+      transparent 82%
+    );
+  }
+}
 .hero-inner {
   position: relative;
   z-index: 2;
@@ -524,18 +546,43 @@ body::after {
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 1px solid var(--color-signal);
-  animation: pulse 2.4s var(--ease-out) infinite;
+  border: 1px solid color-mix(in oklch, var(--color-signal) 45%, transparent);
 }
-@keyframes pulse {
-  from {
-    opacity: 0.9;
-    scale: 0.6;
+.hero-aside {
+  display: grid;
+  justify-items: end;
+  gap: 0.75rem;
+}
+.hero-motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--color-line-2);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--color-bg) 70%, transparent);
+  color: var(--color-fg-2);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    scale 0.12s var(--ease-out);
+}
+.hero-motion:hover {
+  border-color: var(--color-fg-3);
+  color: var(--color-fg);
+}
+/* sem movimento não há o que pausar */
+@media (prefers-reduced-motion: reduce) {
+  .hero-motion {
+    display: none;
   }
-  to {
-    opacity: 0;
-    scale: 1.8;
-  }
+}
+/* pausado: o pulso e a seta também param */
+.hero[data-paused] *,
+.hero[data-paused] *::after {
+  animation-play-state: paused !important;
 }
 .hero-hint {
   display: none;
@@ -575,6 +622,24 @@ body::after {
   color: var(--color-fg);
   max-width: 36ch;
   text-wrap: pretty;
+}
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-fg-2);
+}
+.hero-links a {
+  display: inline-block;
+  padding-block: 0.35rem;
+}
+.hero-links a:hover {
+  color: var(--color-fg);
 }
 .hero-index {
   margin-top: 2rem;
@@ -620,13 +685,21 @@ body::after {
 }
 .hero-index-title {
   font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
+}
+@media (max-width: 47.99rem) {
+  .hero-index-link {
+    grid-template-columns: 1.75rem 0.5rem minmax(0, 1fr);
+    row-gap: 0.1rem;
+    padding-block: 0.6rem;
+  }
+  .hero-index-year {
+    grid-column: 3;
+  }
 }
 .hero-scroll {
   position: absolute;
-  left: var(--gutter);
+  left: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
   bottom: 1.5rem;
   z-index: 2;
   display: none;
@@ -883,6 +956,33 @@ body::after {
   .cf-arch {
     padding: 0 clamp(1.5rem, 3vw, 3rem) clamp(1.5rem, 3vw, 3rem) 0;
     align-self: center;
+  }
+}
+.cf-arch-flow {
+  display: none;
+}
+@media (max-width: 47.99rem) {
+  .cf-arch-svg {
+    display: none;
+  }
+  .cf-arch-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.35rem;
+    font-size: var(--t-sm);
+    color: var(--color-fg-2);
+  }
+  .cf-arch-flow li {
+    padding: 0.25rem 0.6rem;
+    border: 1px solid color-mix(in oklch, var(--tint) 35%, var(--color-line-2));
+    border-radius: 999px;
+  }
+  .cf-arch-flow li + li::before {
+    content: "→";
+    margin-right: 0.35rem;
+    margin-left: -0.1rem;
+    color: var(--color-fg-3);
   }
 }
 .cf-arch-note {
@@ -1164,7 +1264,7 @@ body::after {
   filter: drop-shadow(0 0 6px var(--tint));
 }
 .arch-node {
-  opacity: 0.4;
+  opacity: 0.72;
   transition: opacity 0.35s;
 }
 .arch-node.is-on {
@@ -1204,6 +1304,7 @@ body::after {
 }
 .arch-controls {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   margin-top: 1.5rem;
   padding-top: 1.25rem;
@@ -1250,6 +1351,7 @@ body::after {
 }
 .arch-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
 }
 .arch-btn {
@@ -1259,7 +1361,10 @@ body::after {
   border-radius: 999px;
   font-size: var(--t-sm);
   color: var(--color-fg-2);
-  transition: color 0.2s, border-color 0.2s;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    scale 0.12s var(--ease-out);
 }
 .arch-btn:hover:not(:disabled) {
   color: var(--color-fg);
@@ -1267,6 +1372,10 @@ body::after {
 }
 .arch-btn:disabled {
   opacity: 0.4;
+}
+.arch-btn:active:not(:disabled),
+.hero-motion:active {
+  scale: 0.97;
 }
 
 /* =========================================================
@@ -1578,7 +1687,7 @@ body::after {
   transform: scale(0.98);
 }
 .copy-email-text {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 @media (max-width: 30rem) {
   .copy-email {
@@ -1648,21 +1757,23 @@ body::after {
   color: var(--color-signal-ink);
 }
 .contact-card::before {
+  --stripe: color-mix(in oklch, var(--color-bg) 78%, var(--color-brand));
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 0 auto 0;
-  height: 1.6rem;
-  background: repeating-linear-gradient(180deg, var(--color-bg) 0 0.4rem, transparent 0.4rem 0.8rem);
+  inset: 0 0 0 auto;
+  width: 34%;
+  background: repeating-linear-gradient(180deg, var(--stripe) 0 1.5rem, transparent 1.5rem 3rem);
+  mask-image: linear-gradient(90deg, transparent, #000 70%);
+  opacity: 0.85;
   pointer-events: none;
 }
 @media (min-width: 64rem) {
   .contact-card::before {
-    inset: 0 0 0 auto;
     width: 46%;
-    height: auto;
-    background: repeating-linear-gradient(180deg, var(--color-bg) 0 3rem, transparent 3rem 6rem);
+    background: repeating-linear-gradient(180deg, var(--stripe) 0 3rem, transparent 3rem 6rem);
     mask-image: linear-gradient(90deg, transparent, #000 55%);
+    opacity: 1;
   }
 }
 .contact-card .label,
@@ -1846,12 +1957,15 @@ body::after {
   vertical-align: 0.1em;
 }
 .case-lead {
-  max-width: 52ch;
+  max-width: 40ch;
   font-size: var(--t-xl);
-  line-height: 1.42;
+  line-height: 1.35;
   letter-spacing: -0.012em;
   color: var(--color-fg);
-  text-wrap: pretty;
+  text-wrap: balance;
+}
+.case-lead-rest {
+  margin-top: 1.1rem;
 }
 .case-arch {
   padding: clamp(1rem, 2.5vw, 2rem);
@@ -1930,6 +2044,15 @@ body::after {
   font-size: var(--t-sm);
   color: var(--color-fg-3);
   text-wrap: pretty;
+}
+.fig-n {
+  margin-right: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-fg-2);
+  font-variant-numeric: tabular-nums;
 }
 .gallery-phones .gallery-fig {
   width: 100%;
@@ -2075,6 +2198,36 @@ body::after {
   max-width: calc(52rem + 2 * var(--gutter));
   margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
 }
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  border: 1px solid var(--color-line-2);
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: var(--t-sm);
+  color: var(--color-fg-2);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    scale 0.12s var(--ease-out);
+}
+.btn-ghost:hover {
+  color: var(--color-fg);
+  border-color: var(--color-fg-3);
+}
+.btn-ghost:active {
+  scale: 0.97;
+}
 .cv-sheet {
   --ink: oklch(0.2 0.006 25);
   --ink-2: oklch(0.38 0.006 25);
@@ -2133,6 +2286,16 @@ body::after {
   display: grid;
   gap: 0.15rem;
   font-size: 0.8125rem;
+}
+/* na tela, cada link ocupa pelo menos 24 px de altura (WCAG 2.5.8); no papel, não importa */
+@media screen {
+  .cv-contact {
+    gap: 0;
+  }
+  .cv-contact a {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
 }
 @media (min-width: 40rem) {
   .cv-contact {
@@ -2290,4 +2453,258 @@ body::after {
   .cv-sheet a {
     text-decoration: none;
   }
+}
+
+/* contato no fim de cada case (antes o case terminava só com "próximo case") */
+.case-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--color-line);
+}
+.case-contact-title {
+  font-size: var(--t-2xl);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variation-settings: "wdth" 112;
+  text-wrap: balance;
+}
+.case-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  color: var(--color-fg-2);
+}
+.case-contact-actions .link-u {
+  display: inline-block;
+  padding-block: 0.35rem;
+}
+
+/* =========================================================
+   BARRA DE LEITURA DO CASE (scroll-driven, só onde há suporte)
+   ========================================================= */
+
+.case-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .case-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 60;
+      height: 2px;
+      background: var(--tint, var(--color-signal));
+      transform-origin: 0 50%;
+      scale: 0 1;
+      animation: case-progress linear both;
+      animation-timeline: scroll(root);
+      pointer-events: none;
+    }
+  }
+}
+@keyframes case-progress {
+  to {
+    scale: 1 1;
+  }
+}
+
+/* =========================================================
+   IMPRESSÃO DOS CASES (o currículo tem as próprias regras acima)
+   ========================================================= */
+
+@media print {
+  .case-page {
+    color: #111;
+  }
+  .case-page .label,
+  .case-page .case-tagline,
+  .case-page .prose-x,
+  .case-page .decision-body,
+  .case-page figcaption,
+  .case-page dd {
+    color: #333 !important;
+  }
+  .case-page .case-title,
+  .case-page .case-lead,
+  .case-page .decision-title,
+  .case-page dt {
+    color: #111 !important;
+  }
+  .case-page [data-reveal] {
+    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  .case-page figure,
+  .case-page .decision,
+  .case-page .case-arch {
+    break-inside: avoid;
+  }
+  .case-page .case-block-body a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    word-break: break-all;
+  }
+  .case-progress,
+  .case-back,
+  .case-contact,
+  .case-next,
+  .arch-buttons,
+  .arch-steps {
+    display: none !important;
+  }
+  .case-page .tag {
+    border-color: #bbb;
+    color: #333;
+  }
+}
+
+/* na barra do currículo os dois botões têm a mesma altura, mais compacta */
+.cv-actions .btn-signal {
+  min-height: 2.75rem;
+  padding-inline: 1.2rem;
+  font-size: var(--t-sm);
+}
+
+/* =========================================================
+   AMPLIAR PRINT (lightbox com <dialog>)
+   ========================================================= */
+
+.zoom {
+  position: relative;
+}
+.zoom-btn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-radius: var(--radius-md, 0.75rem);
+  cursor: zoom-in;
+}
+.zoom-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--color-line-2);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--color-bg) 82%, transparent);
+  color: var(--color-fg-2);
+  opacity: 0;
+  translate: 0 0.25rem;
+  transition:
+    opacity 0.2s,
+    translate 0.2s var(--ease-out);
+}
+.zoom-btn:hover .zoom-hint,
+.zoom-btn:focus-visible .zoom-hint {
+  opacity: 1;
+  translate: 0 0;
+}
+/* no toque não há hover: a dica fica sempre visível */
+@media (hover: none) {
+  .zoom-hint {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.zoom-dialog {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  border: 0;
+  background: oklch(0.12 0.004 25 / 0.96);
+  color: var(--color-fg);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.zoom-dialog::backdrop {
+  background: oklch(0.1 0.004 25 / 0.7);
+}
+.zoom-dialog[open] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  gap: 1rem;
+}
+.zoom-bar {
+  justify-self: end;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.zoom-img {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 1600px);
+  border-radius: 0.5rem;
+  cursor: zoom-out;
+}
+/* em tela larga a imagem cabe inteira; no celular ela ocupa a largura e rola */
+@media (min-width: 64rem) {
+  .zoom-img {
+    max-height: calc(100dvh - 6rem);
+    object-fit: contain;
+  }
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+@media print {
+  .zoom-btn,
+  .zoom-dialog {
+    display: none !important;
+  }
+}
+
+/* passos do diagrama em texto (equivalente textual; no celular o diagrama rola de lado) */
+.arch-text {
+  grid-column: 1 / -1;
+  font-size: var(--t-sm);
+  color: var(--color-fg-2);
+}
+.arch-text summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  cursor: pointer;
+  color: var(--color-fg-2);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+  text-underline-offset: 0.22em;
+}
+.arch-text summary:hover {
+  color: var(--color-fg);
+}
+.arch-text ol {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-left: 1.4rem;
+  list-style: decimal;
+  max-width: 70ch;
+}
+.arch-text li::marker {
+  font-family: var(--font-mono);
+  color: var(--tint);
+}
+
+/* números alinhados em todo lugar que mostra métrica */
+.case-highlights dt,
+.case-metrics dt,
+.cf-hl-value,
+.cf-sector-state {
+  font-variant-numeric: tabular-nums;
 }

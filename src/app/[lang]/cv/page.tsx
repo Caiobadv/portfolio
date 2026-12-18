@@ -8,6 +8,8 @@ import { cases, localizeNumber } from "@/content/cases";
 import { education, experience, sideProjects, stackGroups } from "@/content/profile";
 import { site } from "@/lib/site";
 import { PrintButton } from "@/components/print-button";
+import { JsonLd, profilePage } from "@/lib/jsonld";
+import { CV_PDF } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const l = await lang();
@@ -44,7 +46,15 @@ export default async function CvPage() {
           </svg>
           {t.cv.back}
         </Link>
-        <PrintButton label={t.cv.print} />
+        <div className="cv-actions">
+          <PrintButton label={t.cv.print} />
+          <a href={CV_PDF[l]} download className="btn-signal">
+            {t.cv.download}
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" />
+            </svg>
+          </a>
+        </div>
       </div>
 
       <article className="cv-sheet" aria-labelledby="cv-name">
@@ -194,6 +204,7 @@ export default async function CvPage() {
           {t.cv.full} <a href={absolute(l, "/")}>{bare(absolute(l, "/"))}</a>
         </footer>
       </article>
+      <JsonLd data={profilePage(l, "/cv")} />
     </main>
   );
 }

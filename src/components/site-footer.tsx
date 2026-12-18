@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
-import { site } from "@/lib/site";
+import { CONTENT_UPDATED, site } from "@/lib/site";
+import { htmlLang } from "@/i18n/config";
 
 export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
@@ -9,6 +10,14 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
         <div className="space-y-2">
           <p className="label">© 2026 {site.fullName}</p>
           <p className="label max-w-[40ch] normal-case tracking-normal">{t.footer.built}</p>
+          <p className="label normal-case tracking-normal">
+            {t.footer.updated}{" "}
+            <time dateTime={CONTENT_UPDATED}>
+              {new Intl.DateTimeFormat(htmlLang[locale], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+                new Date(CONTENT_UPDATED),
+              )}
+            </time>
+          </p>
         </div>
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg-2">
           <li>

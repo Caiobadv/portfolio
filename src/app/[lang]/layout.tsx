@@ -68,17 +68,6 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   if (!hasLocale(l)) notFound();
   const t = getDictionary(l);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: site.fullName,
-    alternateName: site.name,
-    url: SITE_URL,
-    jobTitle: l === "pt" ? "Engenheiro de software" : "Software engineer",
-    address: { "@type": "PostalAddress", addressLocality: "Recife", addressCountry: "BR" },
-    sameAs: [site.github, site.linkedin],
-    alumniOf: { "@type": "CollegeOrUniversity", name: "CESAR School" },
-  };
 
   return (
     <html lang={htmlLang[l]} className={`${mona.variable} ${mono.variable}`}>
@@ -93,10 +82,6 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           locale={l}
           t={t}
           cases={cases.map((c) => ({ slug: c.slug, title: c.title[l], short: c.short }))}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </body>
     </html>

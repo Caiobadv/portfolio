@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
 import clsx from "clsx";
-import type { CaseStudy } from "@/content/types";
+import type { Architecture, ArchitectureNode, CaseStudy } from "@/content/types";
 import { localizeNumber } from "@/content/cases";
 import { caseHref, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -12,6 +12,16 @@ import { ArchitectureDiagram } from "@/components/architecture";
  * Bloco de um case na home: texto à esquerda, print (ou diagrama) à direita. O cartão inteiro é clicável.
  * `flagship` (o Esquadro) ganha título maior, celular sobre a capa e a faixa de setores.
  */
+/** Nós do diagrama na ordem em que entram no fluxo (pelo primeiro passo em que aparecem). */
+function flowOrder(a: Architecture): ArchitectureNode[] {
+  const first = new Map<string, number>();
+  for (const e of a.edges) {
+    const st = e.step ?? 99;
+    for (const id of [e.from, e.to]) first.set(id, Math.min(first.get(id) ?? 99, st));
+  }
+  return [...a.nodes].sort((x, y) => (first.get(x.id) ?? 99) - (first.get(y.id) ?? 99) || x.col - y.col || x.row - y.row);
+}
+
 export function CaseFeature({
   c,
   index,
@@ -42,7 +52,10 @@ export function CaseFeature({
           {flagship ? <span className="cf-badge">{t.work.flagship}</span> : null}
           <span className="cf-year">{c.year}</span>
         </p>
-        <h3 className={clsx("cf-title", flagship ? "h-flagship" : "h-case")}>
+        <h3
+          className={clsx("cf-title", flagship ? "h-flagship" : "h-case")}
+          translate={c.title.pt === c.title.en ? "no" : undefined}
+        >
           <Link href={url} className="cf-link" transitionTypes={["nav-forward"]}>
             {c.title[locale]}
           </Link>
@@ -91,7 +104,15 @@ export function CaseFeature({
         ) : c.architecture ? (
           <div className="cf-arch">
             <p className="label cf-arch-note">{t.work.previewArch}</p>
-            <ArchitectureDiagram data={c.architecture} locale={locale} tint={c.tint} mode="static" />
+            <div className="cf-arch-svg">
+              <ArchitectureDiagram data={c.architecture} locale={locale} tint={c.tint} mode="static" />
+            </div>
+            {/* no celular o SVG ficaria com letra de 4 px: mostra o caminho em texto */}
+            <ol className="cf-arch-flow" aria-label={c.architecture.caption[locale]}>
+              {flowOrder(c.architecture).map((n) => (
+                <li key={n.id}>{n.label[locale]}</li>
+              ))}
+            </ol>
           </div>
         ) : null}
         {flagship && c.coverPhone ? (

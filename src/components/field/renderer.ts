@@ -345,6 +345,13 @@ export class FieldRenderer {
     if (!this.running) this.draw();
   }
 
+  /** pausa o movimento automático (WCAG 2.2.2); o cursor continua funcionando */
+  private paused = false;
+  setPaused(paused: boolean) {
+    this.paused = paused;
+    if (!this.running) this.draw();
+  }
+
   start() {
     if (this.running || this.opts.reducedMotion) {
       this.draw();
@@ -408,14 +415,14 @@ export class FieldRenderer {
     const now = performance.now();
     const dt = Math.min(0.05, (now - this.t0) / 1000);
     this.t0 = now;
-    if (!this.opts.reducedMotion) {
-      this.time += dt;
-      this.reveal = Math.min(2, this.reveal + dt * 0.55);
-    }
+    // pausado: o campo para de girar e de derivar, mas ainda responde ao cursor
+    const moving = !this.opts.reducedMotion && !this.paused;
+    if (moving) this.time += dt;
+    if (!this.opts.reducedMotion) this.reveal = Math.min(2, this.reveal + dt * 0.55);
 
     // ---- consulta: cursor ou piloto automático
     let q: { x: number; y: number } | null = this.pointer;
-    if (!q && this.opts.autopilot && !this.opts.reducedMotion) {
+    if (!q && this.opts.autopilot && moving) {
       this.auto.t += dt;
       if (this.auto.t > 3.2) {
         this.auto.t = 0;
@@ -441,7 +448,7 @@ export class FieldRenderer {
       return { x: px.x, y: px.y, depth: tmp.z };
     });
 
-    if (!q && this.opts.autopilot && !this.opts.reducedMotion) {
+    if (!q && this.opts.autopilot && moving) {
       const c = centers[this.auto.target];
       const wobble = 38;
       q = {

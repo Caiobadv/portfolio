@@ -4,3 +4,8 @@ claude-design/
 scripts/shots.json
 *.log
 .env*
+tests/
+playwright.config.ts
+test-results/
+playwright-report/
+.github/

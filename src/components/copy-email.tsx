@@ -22,7 +22,10 @@ export function CopyEmail({ email, copyLabel, copiedLabel, className }: Props) {
         }
       }}
     >
-      <span className="copy-email-text">{email}</span>
+      <span className="copy-email-text">
+        {email.split("@")[0]}
+        <wbr />@{email.split("@")[1]}
+      </span>
       <span className="copy-email-state" aria-live="polite">
         {done ? copiedLabel : copyLabel}
       </span>
