@@ -15,7 +15,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { heroScroll } from "./scroll-state";
 import { buildClusters, buildDust, DRIFT, pointsMaterial } from "./points";
-import { precompile } from "./support";
+import { CANVAS_RESIZE, precompile } from "./support";
 
 export type SceneCluster = {
   id: string;
@@ -371,6 +371,7 @@ export default function Scene(props: SceneProps) {
   return (
     <Canvas
       className="field-canvas"
+      resize={CANVAS_RESIZE}
       dpr={props.lite ? [1, 1.25] : [1, 1.75]}
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
       camera={{ fov: 50, near: 0.05, far: 60, position: [0, 0, 3.6] }}

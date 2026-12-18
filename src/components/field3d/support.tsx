@@ -55,6 +55,15 @@ export function precompile(gl: WebGLRenderer, scene: Object3D, camera: Camera): 
   return Promise.resolve();
 }
 
+/**
+ * Medida do contêiner do <Canvas> da R3F sem acompanhar a rolagem. O padrão (react-use-measure com
+ * `scroll: true` e 50 ms de espera) reinicia a espera a cada evento de rolagem, e o Lenis dispara um
+ * por quadro: enquanto a página rola, o canvas nunca ganha tamanho e a cena não monta (a jornada só
+ * começava quando a pessoa parava de rolar). Os dois canvas não usam eventos de ponteiro da R3F, que
+ * é para o que serve a posição na página.
+ */
+export const CANVAS_RESIZE = { scroll: false, debounce: { scroll: 0, resize: 0 } };
+
 /** Se a cena quebrar mesmo assim, a página continua de pé: a cena some e o resto não quebra. */
 export class Guard extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };

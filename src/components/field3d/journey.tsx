@@ -27,6 +27,7 @@ export function Journey({ clusters, colors }: Props) {
   const coarse = useMedia("(pointer: coarse)");
   const [armed, setArmed] = useState(false);
   const [running, setRunning] = useState(false);
+  const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -48,13 +49,18 @@ export function Journey({ clusters, colors }: Props) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // só desenha com a seção na tela
+  // só anima sem parar com a seção ocupando o meio da tela; encostando na borda, só redesenha ao rolar
   useEffect(() => {
     const scope = stage.current?.parentElement;
     if (!scope) return;
-    const io = new IntersectionObserver(([e]) => setRunning(e.isIntersecting), { threshold: 0 });
-    io.observe(scope);
-    return () => io.disconnect();
+    const near = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { threshold: 0 });
+    const mid = new IntersectionObserver(([e]) => setRunning(e.isIntersecting), { rootMargin: "-20% 0px -20% 0px", threshold: 0 });
+    near.observe(scope);
+    mid.observe(scope);
+    return () => {
+      near.disconnect();
+      mid.disconnect();
+    };
   }, []);
 
   const sceneClusters = useMemo(
@@ -75,7 +81,7 @@ export function Journey({ clusters, colors }: Props) {
     <div ref={stage} className="journey-stage" data-ready={on && ready ? "true" : undefined} aria-hidden="true">
       {on ? (
         <Guard onError={() => setFailed(true)}>
-          <JourneyScene clusters={sceneClusters} stage={stage} lite={coarse || small} running={running} onReady={onReady} />
+          <JourneyScene clusters={sceneClusters} stage={stage} lite={coarse || small} running={running} near={near} onReady={onReady} />
         </Guard>
       ) : null}
     </div>

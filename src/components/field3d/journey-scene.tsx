@@ -18,7 +18,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { buildClusters, buildDust, DRIFT, gaussian, mulberry32, pointsMaterial } from "./points";
 import { gridFor, sampleImage, sampleSvg, type Grid } from "./sample";
-import { precompile } from "./support";
+import { CANVAS_RESIZE, precompile } from "./support";
 import type { SceneCluster } from "./scene";
 
 export type JourneyProps = {
@@ -27,8 +27,10 @@ export type JourneyProps = {
   stage: RefObject<HTMLDivElement | null>;
   /** celular: densidade de pixel menor e 30 quadros por segundo */
   lite: boolean;
-  /** a seção de trabalho está na tela */
+  /** a seção de trabalho ocupa o meio da tela: anima sem parar */
   running: boolean;
+  /** a seção encosta na tela (borda de cima ou de baixo): só redesenha quando a página rola */
+  near: boolean;
   onReady: () => void;
 };
 
@@ -267,7 +269,7 @@ function rectOf(t: Target) {
 }
 
 function Journey(props: JourneyProps) {
-  const { clusters, stage, lite, running, onReady } = props;
+  const { clusters, stage, lite, running, near, onReady } = props;
   const group = useRef<THREE.Group>(null);
   const dustGroup = useRef<THREE.Group>(null);
   const { camera, size, invalidate, gl, scene } = useThree();
@@ -346,6 +348,16 @@ function Journey(props: JourneyProps) {
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [lite, running, invalidate]);
+
+  // na borda da seção o palco está quase todo no degradê: desenhar a nuvem inteira a 60 quadros
+  // por segundo ali (por exemplo, com o hero na tela) triplicava o uso de GPU. Só redesenha quando
+  // a página rola, para o degradê e os prints acompanharem a rolagem.
+  useEffect(() => {
+    if (!near || running) return;
+    const onScroll = () => invalidate();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [near, running, invalidate]);
 
   const s = useRef({
     time: 0,
@@ -574,7 +586,8 @@ export default function JourneyScene(props: JourneyProps) {
   return (
     <Canvas
       className="journey-canvas"
-      dpr={props.lite ? [1, 1.25] : [1, 1.75]}
+      resize={CANVAS_RESIZE}
+      dpr={props.lite ? [1, 1.25] : [1, 1.5]}
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
       camera={{ fov: 50, near: 0.05, far: 60, position: [0, 0, 3.6] }}
       frameloop={moving && !props.lite ? "always" : "demand"}
