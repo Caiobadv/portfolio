@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
+import { caseSlugs } from "@/content/slugs";
 
 /**
  * Mapeia a URL atual para o outro idioma: /projetos/x <-> /en/projects/x, /cv <-> /en/cv.
  * O usePathname devolve o caminho interno nas páginas reescritas (/pt/work/x), então
- * primeiro tira o idioma e normaliza o segmento do case.
+ * primeiro tira o idioma e normaliza o segmento do case. Caminho desconhecido vai para o início.
  */
 export function otherLocalePath(pathname: string, locale: Locale) {
   const rest = (pathname.replace(/^\/(pt|en)(?=\/|$)/, "") || "/").replace(/^\/(work|projetos|projects)\//, "\u0000/");
+  // página que não existe (404): o equivalente no outro idioma também não existe, então vai para o início
+  const known = rest === "/" || rest === "/cv" || caseSlugs.some((slug) => rest === `\u0000/${slug}`);
+  if (!known) return locale === "en" ? "/" : "/en";
   if (locale === "en") return rest.replace("\u0000/", "/projetos/");
   const en = rest.replace("\u0000/", "/projects/");
   return en === "/" ? "/en" : `/en${en}`;

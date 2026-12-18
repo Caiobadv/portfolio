@@ -10,6 +10,13 @@ updates:
         patterns: ["next", "eslint-config-next", "react", "react-dom", "@types/react", "@types/react-dom"]
       testes:
         patterns: ["playwright", "@playwright/test", "@axe-core/playwright"]
+    # three fixo na 0.182: a partir da r183 o THREE.Clock (usado por dentro da React Three Fiber 9)
+    # escreve um aviso de obsoleto no console. Liberar quando a R3F trocar pelo THREE.Timer.
+    ignore:
+      - dependency-name: "three"
+        versions: [">=0.183.0"]
+      - dependency-name: "@types/three"
+        versions: [">=0.183.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

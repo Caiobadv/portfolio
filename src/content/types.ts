@@ -51,7 +51,7 @@ export type Architecture = {
 export type CaseStudy = {
   slug: CaseSlug;
   /** rótulo curto (cluster do campo vetorial, índice) */
-  short: string;
+  short: string | L;
   /** tipo de trabalho em poucas palavras (índice do hero): ajuda quem procura backend, IA ou produto */
   kind: L;
   /** organização onde o trabalho aconteceu */
@@ -81,6 +81,8 @@ export type CaseStudy = {
   result: L;
   /** o que eu faria diferente / o que ainda falta */
   next?: L;
+  /** rótulo do bloco "next" quando ele não conta o que falta (padrão: "O que falta") */
+  nextLabel?: L;
   metrics?: Metric[];
   /** fontes dos fatos (para auditoria; não aparece no site) */
   sources: string[];

@@ -10,6 +10,7 @@ import { bio, education, experience, sideProjects, stackGroups, superstarExtra }
 import { site } from "@/lib/site";
 import { FieldFocusProvider } from "@/components/field/focus";
 import { Field3D, type FieldCluster } from "@/components/field3d/field";
+import { Journey } from "@/components/field3d/journey";
 import { MotionToggle } from "@/components/field/motion-toggle";
 import { HeroIndex } from "@/components/home/hero-index";
 import { CaseFeature } from "@/components/home/case-feature";
@@ -64,7 +65,7 @@ export default async function Home() {
   const clusters: FieldCluster[] = [
     ...cases.map((c) => ({
       id: c.slug,
-      label: c.short,
+      label: tr(c.short, l),
       href: caseHref(l, c.slug),
       ...FIELD[c.slug],
     })),
@@ -87,8 +88,12 @@ export default async function Home() {
       <main>
         <FieldFocusProvider>
           <Hero locale={l} t={t} clusters={clusters} colors={colors} />
+          {/* a travessia: o mesmo espaço do hero continua atrás dos cases */}
+          <div className="journey-scope">
+            <Journey clusters={clusters} colors={colors} />
+            <Work locale={l} t={t} />
+          </div>
         </FieldFocusProvider>
-        <Work locale={l} t={t} />
         <More locale={l} t={t} />
         <About locale={l} t={t} />
         <Education locale={l} t={t} />
@@ -340,8 +345,8 @@ function About({ locale, t }: { locale: Locale; t: Dictionary }) {
               <dd className="stack-items">
                 <ul>
                   {g.items.map((it) => (
-                    <li key={it} className="tag">
-                      {it}
+                    <li key={tr(it, "pt")} className="tag">
+                      {tr(it, locale)}
                     </li>
                   ))}
                 </ul>
@@ -420,9 +425,9 @@ function Education({ locale, t }: { locale: Locale; t: Dictionary }) {
         </div>
         <ul className="edu-projects">
           {education.projects.map((p) => (
-            <li key={p.title} className="edu-project" data-reveal>
+            <li key={tr(p.title, "pt")} className="edu-project" data-reveal>
               <p className="label">{p.meta[locale]}</p>
-              <h4 className="edu-project-title">{p.title}</h4>
+              <h4 className="edu-project-title">{tr(p.title, locale)}</h4>
               <p className="edu-project-body">{p.body[locale]}</p>
               <ul className="more-stack" aria-label="Stack">
                 {p.stack.map((s) => (

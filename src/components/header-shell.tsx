@@ -15,7 +15,7 @@ export function HeaderShell({ children }: { children: ReactNode }) {
     <header
       data-scrolled={scrolled}
       style={{ viewTransitionName: "site-header" }}
-      className="no-print fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled=true]:border-line data-[scrolled=true]:bg-bg/92 data-[scrolled=true]:backdrop-blur-xl"
+      className="no-print fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled=true]:border-line data-[scrolled=true]:bg-bg/95 data-[scrolled=true]:backdrop-blur-xl"
     >
       {children}
     </header>

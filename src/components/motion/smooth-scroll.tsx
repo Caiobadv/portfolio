@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
 import "lenis/dist/lenis.css";
@@ -9,9 +9,22 @@ import { gsap, ScrollTrigger } from "./gsap";
 /**
  * Rolagem suave (Lenis) no documento inteiro, no mesmo relógio do GSAP,
  * para as cenas do ScrollTrigger andarem junto com a rolagem.
- * O Lenis desliga sozinho com prefers-reduced-motion; âncoras param abaixo do cabeçalho.
+ * Com prefers-reduced-motion o Lenis nem monta: fica a rolagem nativa do navegador
+ * (as âncoras param abaixo do cabeçalho pelo scroll-padding-top do CSS).
  */
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const subscribe = (cb: () => void) => {
+  const mq = window.matchMedia(REDUCED);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+
 export function SmoothScroll() {
+  const reduced = useSyncExternalStore(subscribe, () => window.matchMedia(REDUCED).matches, () => true);
+  return reduced ? null : <Smooth />;
+}
+
+function Smooth() {
   const ref = useRef<LenisRef>(null);
   const pathname = usePathname();
 

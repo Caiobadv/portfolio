@@ -32,7 +32,9 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/work/[slug
   const l = await lang();
   const c = getCase(slug);
   if (!c || !hasLocale(l)) return {};
-  const title = c.title[l];
+  // o tipo entra no título para PT e EN não repetirem (Esquadro, Vitrine e Halugo Concierge têm o mesmo nome)
+  const kind = c.kind[l].replaceAll(" · ", ", ").replace(/^[A-ZÀ-Ú][a-zà-ú]/, (m) => m.toLowerCase());
+  const title = `${c.title[l]}: ${kind}`;
   const description = c.tagline[l];
   return {
     title,
@@ -115,7 +117,8 @@ function Gallery({ shots, locale, labels }: { shots: Shot[]; locale: Locale; lab
                 <Frame
                   shot={s}
                   locale={locale}
-                  sizes={i === 0 && wide.length % 2 === 1 ? "(min-width: 1024px) 70vw, 100vw" : "(min-width: 1024px) 35vw, 100vw"}
+                  // gráfico ocupa as duas colunas (ver .gallery-fig:has(.frame-bare)): pede a imagem larga
+                  sizes={(i === 0 && wide.length % 2 === 1) || s.frame === "bare" ? "(min-width: 1024px) 70vw, 100vw" : "(min-width: 1024px) 35vw, 100vw"}
                 />
               </Zoomable>
               {s.caption ? <Caption n={phones.length + i + 1}>{s.caption[locale]}</Caption> : null}
@@ -261,7 +264,7 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
           </Block>
 
           {c.gallery?.length ? (
-            <Block label={t.case.screens} id="screens">
+            <Block label={c.gallery.every((s) => s.frame === "bare") ? t.case.figures : t.case.screens} id="screens">
               <Gallery shots={c.gallery} locale={l} labels={{ zoom: t.case.zoom, close: t.nav.close }} />
             </Block>
           ) : null}
@@ -283,7 +286,7 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
           </Block>
 
           {c.next ? (
-            <Block label={t.case.next} id="next">
+            <Block label={c.nextLabel?.[l] ?? t.case.next} id="next">
               <p className="prose-x">{c.next[l]}</p>
               <p className="case-sources">{t.case.sources}</p>
             </Block>

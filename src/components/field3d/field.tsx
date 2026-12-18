@@ -1,13 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFieldFocus } from "@/components/field/focus";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import type { SceneFrame } from "./scene";
+import { Guard, hasWebGL, useIdle, useMedia } from "./support";
 
-// Three.js só carrega no navegador e depois do resto da página (não atrasa o nome nem o texto)
+// Three.js só carrega no navegador, e só quando a página já hidratou e o navegador está ocioso
+// (não disputa a thread principal com o nome, o texto e a hidratação)
 const Scene = dynamic(() => import("./scene"), { ssr: false });
 
 export type FieldCluster = {
@@ -29,30 +31,6 @@ type Props = {
   scopeLabel: string;
 };
 
-const noop = () => () => {};
-function useMedia(query: string) {
-  return useSyncExternalStore(
-    noop,
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
-}
-const useMounted = () => useSyncExternalStore(noop, () => true, () => false);
-
-/** Sem WebGL o hero continua de pé: o campo some e o resto não quebra. */
-class Guard extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onError();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-
 export function Field3D({ clusters, colors, accent, queryLabel, scopeLabel }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const labels = useRef<(HTMLSpanElement | null)[]>([]);
@@ -63,7 +41,8 @@ export function Field3D({ clusters, colors, accent, queryLabel, scopeLabel }: Pr
   const router = useRouter();
   const focus = useFieldFocus();
   const reduced = useReducedMotion();
-  const mounted = useMounted();
+  const idle = useIdle();
+  const hudLast = useRef({ text: "", at: 0 });
   const coarse = useMedia("(pointer: coarse)");
   const small = useMedia("(max-width: 45rem)");
   const [running, setRunning] = useState(true);
@@ -116,23 +95,33 @@ export function Field3D({ clusters, colors, accent, queryLabel, scopeLabel }: Pr
   const onFrame = useCallback(
     (f: SceneFrame) => {
       activeRef.current = f.active;
+      // a cada quadro: só transform (vai direto para a composição); o resto só quando muda
       f.centers.forEach((c, i) => {
         const l = labels.current[i];
         if (!l) return;
         l.style.transform = `translate3d(${c.x}px, ${c.y}px, 0)`;
-        l.style.visibility = c.hidden ? "hidden" : "";
-        l.dataset.active = String(f.active === i);
-        l.dataset.dim = String(f.active >= 0 && f.active !== i);
+        const vis = c.hidden ? "hidden" : "";
+        if (l.style.visibility !== vis) l.style.visibility = vis;
+        const act = String(f.active === i);
+        if (l.dataset.active !== act) l.dataset.active = act;
+        const dim = String(f.active >= 0 && f.active !== i);
+        if (l.dataset.dim !== dim) l.dataset.dim = dim;
       });
       const h = hud.current;
       if (!h) return;
       if (f.query && f.active >= 0) {
-        h.style.opacity = "1";
+        if (h.style.opacity !== "1") h.style.opacity = "1";
         h.style.transform = `translate3d(${f.query.x}px, ${f.query.y}px, 0)`;
-        if (hudText.current) {
-          hudText.current.textContent = `${scopeLabel}=${clusters[f.active].id} · k=${f.k} · d̄=${f.meanDistance.toFixed(3)}`;
+        // trocar texto recalcula o layout: no máximo 10 vezes por segundo, e só se mudou
+        const text = `${scopeLabel}=${clusters[f.active].id} · k=${f.k} · d̄=${f.meanDistance.toFixed(3)}`;
+        const now = performance.now();
+        const last = hudLast.current;
+        if (hudText.current && text !== last.text && now - last.at > 100) {
+          hudText.current.textContent = text;
+          last.text = text;
+          last.at = now;
         }
-      } else {
+      } else if (h.style.opacity !== "0") {
         h.style.opacity = "0";
       }
     },
@@ -154,7 +143,7 @@ export function Field3D({ clusters, colors, accent, queryLabel, scopeLabel }: Pr
       }}
       aria-hidden="true"
     >
-      {mounted && !failed ? (
+      {idle && !failed && hasWebGL() ? (
         <Guard onError={() => setFailed(true)}>
           <Scene
             clusters={sceneClusters}
@@ -163,6 +152,7 @@ export function Field3D({ clusters, colors, accent, queryLabel, scopeLabel }: Pr
             reduced={reduced}
             paused={focus.paused}
             autopilot={coarse}
+            lite={coarse || small}
             running={running}
             forced={forced}
             pointer={pointer}

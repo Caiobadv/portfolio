@@ -6,6 +6,7 @@ import type { Architecture, ArchitectureNode } from "@/content/types";
 import type { Locale } from "@/i18n/config";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { gsap, ScrollTrigger, useGSAP } from "@/components/motion/gsap";
+import { flowOrder } from "@/components/arch-flow";
 
 /** Tela larga e alta o bastante para fixar o diagrama enquanto a rolagem conta a história. */
 const SCROLLY = "(min-width: 64rem) and (min-height: 700px) and (prefers-reduced-motion: no-preference)";
@@ -50,6 +51,16 @@ function edgePath(a: ArchitectureNode, b: ArchitectureNode) {
   if (a.row === b.row) return `M ${x1} ${A.cy} L ${x2} ${B.cy}`;
   const mx = (x1 + x2) / 2;
   return `M ${x1} ${A.cy} C ${mx} ${A.cy}, ${mx} ${B.cy}, ${x2} ${B.cy}`;
+}
+
+function MobileNode({ n, locale }: { n: ArchitectureNode; locale: Locale }) {
+  return (
+    <span className="arch-m-node" data-kind={n.kind}>
+      <span className="arch-m-label">{n.label[locale]}</span>
+      {/* o "·" não fica pendurado no fim da linha */}
+      {n.sub ? <span className="arch-m-sub">{n.sub[locale].replace(/ · /g, "\u00a0· ")}</span> : null}
+    </span>
+  );
 }
 
 export function ArchitectureDiagram({ data, locale, tint, mode = "interactive", labels }: Props) {
@@ -146,6 +157,46 @@ export function ArchitectureDiagram({ data, locale, tint, mode = "interactive", 
   });
 
   const showPackets = !reduced;
+  const maxPairs = Math.max(1, ...data.steps.map((_, i) => data.edges.filter((e) => e.step === i + 1).length));
+  const flow = useMemo(() => flowOrder(data), [data]);
+
+  // tablet: o diagrama rola de lado (no celular viram cartões). Segue o passo ativo e mostra que há mais para os lados.
+  const scroller = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || mode !== "interactive") return;
+    const measure = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft < max - 4 });
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [mode]);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || mode !== "interactive" || step === 0 || el.scrollWidth <= el.clientWidth + 4) return;
+    const ids = new Set<string>();
+    data.edges.forEach((e) => {
+      if (e.step === step) {
+        ids.add(e.from);
+        ids.add(e.to);
+      }
+    });
+    const xs = [...ids].map((id) => nodes.get(id)?.col ?? 0);
+    if (!xs.length) return;
+    const scale = el.scrollWidth / W;
+    const from = Math.min(...xs) * CELL_W * scale;
+    const to = (Math.max(...xs) + 1) * CELL_W * scale;
+    // cabe: centraliza o passo; não cabe: começa pelo nó de origem inteiro (o fluxo lê da esquerda)
+    const left = to - from <= el.clientWidth ? (from + to) / 2 - el.clientWidth / 2 : from - 8;
+    el.scrollTo({ left, behavior: reduced ? "auto" : "smooth" });
+  }, [step, mode, data.edges, nodes, W, reduced]);
 
   return (
     <div
@@ -154,14 +205,22 @@ export function ArchitectureDiagram({ data, locale, tint, mode = "interactive", 
       data-scrolly={scrolly || undefined}
       style={{ ["--tint" as string]: tint }}
     >
-      {/* no celular o diagrama rola de lado: a área precisa de foco para quem usa teclado */}
-      <div className="arch-scroll" tabIndex={0} role="region" aria-label={data.caption[locale]}>
+      {/* no tablet o diagrama rola de lado: a área precisa de foco para quem usa teclado */}
+      <div
+        ref={scroller}
+        className="arch-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label={data.caption[locale]}
+        data-more-left={edges.left || undefined}
+        data-more-right={edges.right || undefined}
+      >
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className="arch-svg"
           role="img"
           aria-label={data.caption[locale]}
-          style={{ minWidth: mode === "static" ? undefined : `${Math.round(W * 0.72)}px` }}
+          style={{ minWidth: mode === "static" ? undefined : `${Math.round(W * 0.88)}px` }}
         >
           <defs>
             <marker
@@ -231,17 +290,49 @@ export function ArchitectureDiagram({ data, locale, tint, mode = "interactive", 
         </svg>
       </div>
 
+      {mode === "interactive" ? (
+        // celular: o passo vira pares "de → para" em letra de leitura (o SVG ficaria pequeno ou cortado)
+        <ol
+          className="arch-mobile"
+          aria-label={data.caption[locale]}
+          data-overview={step === 0 || undefined}
+          style={{ ["--pairs" as string]: maxPairs }}
+        >
+          {step === 0
+            ? flow.map((n) => (
+                <li key={n.id} className="arch-m-pill">
+                  {n.label[locale]}
+                </li>
+              ))
+            : data.edges
+                .filter((e) => e.step === step)
+                .map((e) => {
+                  const a = nodes.get(e.from);
+                  const b = nodes.get(e.to);
+                  if (!a || !b) return null;
+                  return (
+                    <li key={`${e.from}-${e.to}`} className="arch-m-pair">
+                      <MobileNode n={a} locale={locale} />
+                      <span className="arch-m-arrow" aria-hidden="true">
+                        →
+                      </span>
+                      <MobileNode n={b} locale={locale} />
+                    </li>
+                  );
+                })}
+        </ol>
+      ) : null}
+
       {mode === "interactive" && labels ? (
         <div className="arch-controls">
           <div className="arch-steps" role="group" aria-label={labels.step}>
             <button
               type="button"
-              className={clsx("arch-dot", step === 0 && "is-on")}
+              className={clsx("arch-dot arch-dot-all", step === 0 && "is-on")}
               onClick={() => go(0)}
-              aria-label={labels.overview}
               aria-pressed={step === 0}
             >
-              <span>∗</span>
+              <span>{labels.overview}</span>
             </button>
             {data.steps.map((_, i) => (
               <button

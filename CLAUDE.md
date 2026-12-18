@@ -11,7 +11,7 @@ Leia também o `AGENTS.md`: este Next.js (16.5) muda APIs em relação ao que vo
 - **Motion** (`motion/react`): contagem dos números (`motion/count-up`), luz que segue o cursor nos cards (`motion/spotlight`), pílula deslizante do menu (`section-nav`) e do Ctrl K. `MotionConfig reducedMotion="user"` no layout.
 - **GSAP 3.13+** (ScrollTrigger, SplitText, `@gsap/react`), registrado uma vez em `src/components/motion/gsap.ts`: títulos que sobem linha a linha (`split-title`), "Sobre" que acende palavra por palavra (`scrub-words`), parallax dos prints (`parallax-media`), saída do hero (`hero-scroll`) e o diagrama de arquitetura preso na tela com os passos guiados pela rolagem (desktop).
 - **Lenis** (`motion/smooth-scroll`): rolagem suave no mesmo relógio do GSAP; desliga sozinho com movimento reduzido. Elementos com rolagem própria levam `data-lenis-prevent`.
-- **Three.js + React Three Fiber**: hero 3D em `src/components/field3d/` (`scene.tsx` com shaders próprios dos pontos, `field.tsx` carrega a cena com `next/dynamic` sem SSR). A câmera atravessa as nuvens ao rolar (`scroll-state.ts`).
+- **Three.js + React Three Fiber**: hero 3D em `src/components/field3d/` (`scene.tsx` com shaders próprios dos pontos, `field.tsx` carrega a cena com `next/dynamic` sem SSR, só quando o navegador fica ocioso). A câmera atravessa as nuvens ao rolar (`scroll-state.ts`). No celular a cena roda a 30 quadros e com densidade de pixel até 1,25. O `three` fica fixo na 0.182 (Dependabot ignora a 0.183+): da r183 em diante o `THREE.Clock`, usado por dentro da R3F 9, escreve um aviso no console.
 - Fontes via `next/font/google`: Mona Sans (eixo `wdth`) e Geist Mono.
 - Imagens Open Graph geradas com `next/og` (`src/lib/og.tsx`).
 - Use **npm** (o pnpm está quebrado nesta máquina).

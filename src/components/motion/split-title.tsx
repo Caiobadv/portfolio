@@ -22,14 +22,22 @@ export function SplitTitle({ as: Tag = "h2", id, className, children }: Props) {
           type: "lines",
           mask: "lines",
           autoSplit: true,
-          onSplit: (self) =>
-            gsap.from(self.lines, {
-              yPercent: 110,
+          // mantém o espaço que não quebra do texto ("O\u00a0primeiro"): o padrão troca por espaço comum
+          reduceWhiteSpace: false,
+          onSplit: (self) => {
+            // a máscara corta no limite da linha: folga em cima (acentos) e embaixo (ç, p, g, j)
+            for (const m of self.masks as HTMLElement[]) {
+              m.style.paddingBlock = "0.1em 0.16em";
+              m.style.marginBlock = "-0.1em -0.16em";
+            }
+            return gsap.from(self.lines, {
+              yPercent: 130,
               duration: 1.1,
               ease: "expo.out",
               stagger: 0.08,
               scrollTrigger: { trigger: el, start: "top 88%", once: true },
-            }),
+            });
+          },
         });
         return () => split.revert();
       });

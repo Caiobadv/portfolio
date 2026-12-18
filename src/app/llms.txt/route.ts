@@ -28,7 +28,7 @@ export function GET() {
     "",
     `- ${education.school}, ${education.degree.en} (${education.period}). ${education.note.en}`,
     ...education.roles.map((r) => `- ${r.title.en} (${r.period}): ${r.body.en}`),
-    ...education.projects.map((p) => `- ${p.title} (${p.meta.en}): ${p.body.en}`),
+    ...education.projects.map((p) => `- ${tr(p.title, "en")} (${p.meta.en}): ${p.body.en}`),
     "",
     "## Other projects",
     "",

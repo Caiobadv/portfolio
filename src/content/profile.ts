@@ -13,7 +13,7 @@ export const bio: { lede: L; body: L[] } = {
   body: [
     {
       pt: "Sou cofundador do Esquadro, um sistema de gestão de manutenção. Ele roda numa indústria desde julho de 2026 e, desde dezembro, também num hotel. A parte técnica é toda minha; meu sócio cuida da manutenção e das vendas.",
-      en: "I'm a co-founder of Esquadro, a maintenance management system. It has run in a factory since July 2026 and, since December, in a hotel too. The technical side is all mine; my partner handles maintenance know-how and sales.",
+      en: "I'm a co-founder of Esquadro, a maintenance management system. It has run in a factory since July 2026 and, since December, in a hotel too. The technical side is all mine; my partner handles maintenance and sales.",
     },
     {
       pt: "Também sou tech lead na Kinid Tech, onde escrevi a maior parte do backend, do PMS de hotelaria e do Halugo Concierge. Me formei em Ciência da Computação na CESAR School em 2026.",
@@ -30,7 +30,7 @@ export const experience: ExperienceItem[] = [
     period: { pt: "jul 2026 · hoje", en: "Jul 2026 · now" },
     body: {
       pt: "Escrevi a plataforma inteira: API, painel, app do técnico que funciona sem sinal, app Android e assistente de IA. Cada setor entra como um módulo, e o cliente só vê o dele.",
-      en: "I wrote the whole platform: API, web app, a technician app that works with no signal, Android app and AI assistant. Each sector comes in as a module, and each customer only sees their own.",
+      en: "I wrote the whole platform: API, dashboard, a technician app that works with no signal, Android app and AI assistant. Each sector comes in as a module, and each customer only sees their own.",
     },
     tags: ["Next.js", "FastAPI", "RLS", "PWA"],
   },
@@ -66,7 +66,7 @@ export const experience: ExperienceItem[] = [
 ];
 
 type CourseProject = {
-  title: string;
+  title: string | L;
   meta: L;
   body: L;
   stack: string[];
@@ -114,7 +114,7 @@ export const education = {
   projects: [
     {
       title: "Citi Bike NYC",
-      meta: { pt: "Fundamentos de Big Data · 2026.1 · equipe de 7", en: "Big Data Fundamentals · 2026.1 · team of 7" },
+      meta: { pt: "Fundamentos de Big Data · 2026.1 · equipe de 7", en: "Big Data Fundamentals · 2026.1 · team of 7" },
       body: {
         pt: "Lago de dados em camadas (bronze, prata e ouro) com PySpark e Delta Lake sobre as viagens de bicicleta de Nova York. Minha parte foi a previsão de demanda por estação em Spark MLlib, com erro de 9% a 14% menor que o melhor baseline.",
         en: "A layered data lake (bronze, silver and gold) with PySpark and Delta Lake over New York's bike trips. My part was per-station demand forecasting in Spark MLlib, with 9% to 14% lower error than the best baseline.",
@@ -124,7 +124,7 @@ export const education = {
       sources: ["notebooks/06_predictive_model.ipynb"],
     },
     {
-      title: "Infra resiliente e monitorada",
+      title: { pt: "Infra resiliente e monitorada", en: "Resilient, monitored infrastructure" },
       meta: { pt: "Administração e Integração de Sistemas · 2026.1 · equipe", en: "Systems Administration and Integration · 2026.1 · team" },
       body: {
         pt: "Nginx balanceando duas réplicas com failover automático, Postgres com volume persistente e monitoramento por container com cAdvisor, Prometheus e Grafana. Um script sobe tudo do zero em Docker ou Podman.",
@@ -134,7 +134,7 @@ export const education = {
       sources: ["repo do trabalho (README e compose)"],
     },
     {
-      title: "Sistema do PEMUN",
+      title: { pt: "Sistema do PEMUN", en: "PEMUN system" },
       meta: { pt: "Banco de Dados · 2024.1 · equipe de 3", en: "Databases · 2024.1 · team of 3" },
       body: {
         pt: "Inscrições, comitês e delegados de uma simulação da ONU, do modelo conceitual ao app. Fiz o backend em Spring Boot com MySQL, tabela por tabela, e o módulo de administração.",
@@ -146,7 +146,7 @@ export const education = {
     },
     {
       title: "CLEO",
-      meta: { pt: "Projeto de disciplina · 2023.1 · equipe de 7", en: "Course project · 2023.1 · team of 7" },
+      meta: { pt: "Projeto de disciplina · 2023.1 · equipe de 7", en: "Course project · 2023.1 · team of 7" },
       body: {
         pt: "App em Django para pedir e pagar na cantina da faculdade. Fiz o carrinho, a busca, o status do pedido com notificação e os testes de ponta a ponta com Selenium no GitHub Actions.",
         en: "A Django app for ordering and paying at the college canteen. I built the cart, search, order status with notifications and the Selenium end-to-end tests on GitHub Actions.",
@@ -165,7 +165,7 @@ export const sideProjects: SideProject[] = [
     year: "2026",
     blurb: {
       pt: "Um jogo sobre a carreira de uma estrela pop, com personagem original. O mapa, os itens e a interface são gerados por código. Está público desde outubro, e a versão 36 saiu em 15 de dezembro com show de ritmo, mansão e ciclo de dia e noite. Por baixo tem save com trava de sessão, ambiente de staging, funil de analytics e três idiomas. Como o público é jovem, segui o ECA Digital: não tem sorteio pago e há um limite de gasto por dia.",
-      en: "A game about a pop star's career, with an original character. The map, items and interface are generated by code. It has been public since October, and version 36 shipped on December 15 with a rhythm show, a mansion and a day-night cycle. Under the hood it has session-locked saves, a staging environment, an analytics funnel and three languages. Since the audience is young, I followed Brazil's ECA Digital law: there's no paid randomness and there's a daily spending limit.",
+      en: "A game about a pop star's career, with an original character. The map, items and interface are generated by code. It has been public since October, and version 36 shipped on December 15 with a rhythm show, a mansion and a day-night cycle. Under the hood it has session-locked saves, a staging environment, an analytics funnel and three languages. Since the audience is young, I followed Brazil's ECA Digital law: there are no paid loot boxes and there's a daily spending limit.",
     },
     stack: ["Luau", "Rojo", "Lune", "Selene"],
     shot: {
@@ -201,7 +201,7 @@ export const sideProjects: SideProject[] = [
   },
   {
     slug: "agente-vagas",
-    title: "Agente de vagas",
+    title: { pt: "Agente de vagas", en: "Job search agent" },
     kind: { pt: "Automação com IA", en: "AI automation" },
     year: "2026",
     blurb: {
@@ -222,7 +222,7 @@ export const superstarExtra = {
   } as L,
 };
 
-export const stackGroups: { title: L; items: string[]; where: L }[] = [
+export const stackGroups: { title: L; items: (string | L)[]; where: L }[] = [
   {
     title: { pt: "Backend", en: "Backend" },
     items: ["Python", "FastAPI", "SQLAlchemy", "Alembic", "Pydantic", "pytest"],
@@ -230,12 +230,12 @@ export const stackGroups: { title: L; items: string[]; where: L }[] = [
   },
   {
     title: { pt: "Banco de dados", en: "Databases" },
-    items: ["PostgreSQL", "Row Level Security", "gatilhos e outbox", "advisory locks", "LISTEN/NOTIFY", "SQLite"],
+    items: ["PostgreSQL", "Row Level Security", { pt: "gatilhos e outbox", en: "triggers and outbox" }, "advisory locks", "LISTEN/NOTIFY", "SQLite"],
     where: { pt: "RLS no Esquadro; outbox no PMS; locks e SSE no Concierge", en: "RLS at Esquadro; outbox in the PMS; locks and SSE in Concierge" },
   },
   {
     title: { pt: "IA aplicada", en: "Applied AI" },
-    items: ["OpenAI tool calling", "Responses API", "file_search", "Whisper", "avaliação de modelos", "limites de gasto"],
+    items: ["OpenAI tool calling", "Responses API", "file_search", "Whisper", { pt: "avaliação de modelos", en: "model evaluation" }, { pt: "limites de gasto", en: "spending limits" }],
     where: { pt: "assistente do Esquadro, Concierge, CloudIn", en: "Esquadro's assistant, Concierge, CloudIn" },
   },
   {

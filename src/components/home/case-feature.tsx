@@ -1,30 +1,22 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
 import clsx from "clsx";
-import type { Architecture, ArchitectureNode, CaseStudy } from "@/content/types";
+import type { CaseStudy } from "@/content/types";
+import { flowOrder } from "@/components/arch-flow";
 import { localizeNumber } from "@/content/cases";
 import { caseHref, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { Frame } from "@/components/frame";
 import { ArchitectureDiagram } from "@/components/architecture";
-import { ParallaxMedia } from "@/components/motion/parallax-media";
 import { CountUp } from "@/components/motion/count-up";
 import { Spotlight } from "@/components/motion/spotlight";
 
-/**
- * Bloco de um case na home: texto à esquerda, print (ou diagrama) à direita. O cartão inteiro é clicável.
- * `flagship` (o Esquadro) ganha título maior, celular sobre a capa e a faixa de setores.
- */
-/** Nós do diagrama na ordem em que entram no fluxo (pelo primeiro passo em que aparecem). */
-function flowOrder(a: Architecture): ArchitectureNode[] {
-  const first = new Map<string, number>();
-  for (const e of a.edges) {
-    const st = e.step ?? 99;
-    for (const id of [e.from, e.to]) first.set(id, Math.min(first.get(id) ?? 99, st));
-  }
-  return [...a.nodes].sort((x, y) => (first.get(x.id) ?? 99) - (first.get(y.id) ?? 99) || x.col - y.col || x.row - y.row);
-}
 
+/**
+ * Bloco de um case na home: painel de texto à esquerda, print (ou diagrama) solto no espaço à direita.
+ * O bloco inteiro é clicável. Na travessia (journey-scene.tsx) os elementos com `data-form` nascem
+ * dos pontos da nuvem do projeto. `flagship` (o Esquadro) ganha título maior, celular e a faixa de setores.
+ */
 export function CaseFeature({
   c,
   index,
@@ -45,10 +37,11 @@ export function CaseFeature({
     <article
       className={clsx("case-feature", flagship && "cf-flagship")}
       style={{ ["--tint" as string]: c.tint }}
-      data-reveal
+      data-journey-case={c.slug}
     >
-      <Spotlight />
+      {/* painel opaco: os pontos da travessia nunca passam por trás do texto */}
       <div className="cf-text">
+        <Spotlight />
         <p className="label cf-kicker">
           <span className="cf-n">{n}</span>
           <span aria-hidden="true" className="cf-dot" />
@@ -97,7 +90,7 @@ export function CaseFeature({
       <div className="cf-visual">
         {c.cover ? (
           <ViewTransition name={`cover-${c.slug}`} share="morph" default="none">
-            <ParallaxMedia className={c.cover.frame === "bare" ? "cf-shot cf-shot-bare" : "cf-shot"}>
+            <div className={c.cover.frame === "bare" ? "cf-shot cf-shot-bare" : "cf-shot"} data-form="main">
               <Frame
                 shot={c.cover}
                 locale={locale}
@@ -105,12 +98,12 @@ export function CaseFeature({
                 crop={c.cover.frame === "bare" ? undefined : "16 / 10"}
                 priority={flagship}
               />
-            </ParallaxMedia>
+            </div>
           </ViewTransition>
         ) : c.architecture ? (
           <div className="cf-arch">
             <p className="label cf-arch-note">{t.work.previewArch}</p>
-            <div className="cf-arch-svg">
+            <div className="cf-arch-svg" data-form="main">
               <ArchitectureDiagram data={c.architecture} locale={locale} tint={c.tint} mode="static" />
             </div>
             {/* no celular o SVG ficaria com letra de 4 px: mostra o caminho em texto */}
@@ -122,7 +115,7 @@ export function CaseFeature({
           </div>
         ) : null}
         {flagship && c.coverPhone ? (
-          <div className="cf-phone">
+          <div className="cf-phone" data-form="phone">
             <Frame shot={c.coverPhone} locale={locale} sizes="(min-width: 1024px) 14vw, 36vw" />
           </div>
         ) : null}

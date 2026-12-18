@@ -148,7 +148,7 @@ export default async function CvPage() {
               <ul className="cv-more">
                 {sideProjects.map((p) => (
                   <li key={p.slug}>
-                    <strong>{tr(p.title, l)}</strong> · {p.kind[l]} · {p.stack.join(", ")}
+                    <strong>{tr(p.title, l)}</strong>{"\u00a0· "}{p.kind[l]}{"\u00a0· "}{p.stack.join(", ")}
                   </li>
                 ))}
               </ul>
@@ -174,7 +174,7 @@ export default async function CvPage() {
                 </li>
               ))}
               <li>
-                <strong>{t.education.projects}</strong> · {education.projects.map((p) => p.title).join(", ")}
+                <strong>{t.education.projects}</strong> · {education.projects.map((p) => tr(p.title, l)).join(", ")}
               </li>
             </ul>
           </div>
@@ -188,7 +188,7 @@ export default async function CvPage() {
             {stackGroups.map((g) => (
               <div key={g.title.pt}>
                 <dt>{g.title[l]}</dt>
-                <dd>{g.items.join(", ")}</dd>
+                <dd>{g.items.map((it) => tr(it, l)).join(", ")}</dd>
               </div>
             ))}
           </dl>

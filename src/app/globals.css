@@ -300,7 +300,12 @@
   font-size: var(--t-2xs);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-fg-3);
+  color: var(--color-fg-2);
+  /* halo escuro: o rótulo continua legível quando passa por cima dos pontos */
+  text-shadow:
+    0 0 2px var(--color-bg),
+    0 0 6px var(--color-bg),
+    0 0 12px var(--color-bg);
   white-space: nowrap;
   pointer-events: none;
   will-change: transform;
@@ -618,6 +623,9 @@
     border-color 0.2s,
     scale 0.12s var(--ease-out);
 }
+.hero-motion svg {
+  flex: none;
+}
 .hero-motion:hover {
   border-color: var(--color-fg-3);
   color: var(--color-fg);
@@ -751,14 +759,6 @@
   font-weight: 500;
   text-wrap: balance;
 }
-/* no desktop o índice é uma linha por projeto (o nome inteiro fica no link e no title) */
-@media (min-width: 64rem) {
-  .hero-index-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
 @media (max-width: 47.99rem) {
   .hero-index-link {
     grid-template-columns: 1.75rem 0.5rem minmax(0, 1fr);
@@ -837,55 +837,100 @@
    CASE NA HOME
    ========================================================= */
 
+/* travessia "do vetor ao produto": o palco fica preso na tela atrás da seção (journey-scene.tsx) */
+.journey-scope {
+  position: relative;
+}
+.journey-scope > .section {
+  position: relative;
+  z-index: 1;
+}
+.journey-stage {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100vh;
+  height: 100lvh;
+  margin-bottom: -100vh;
+  margin-bottom: -100lvh;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out);
+  /* entra e sai em degradê: --jt/--jb crescem quando a seção começa ou termina na tela */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--jt, 0px),
+    #000 calc(100% - var(--jb, 0px)),
+    transparent 100%
+  );
+}
+.journey-stage[data-ready="true"] {
+  opacity: 1;
+}
+
 .case-list {
   display: grid;
-  gap: clamp(1.25rem, 2.5vw, 2rem);
+  gap: clamp(4.5rem, 10vw, 9rem);
 }
 .case-feature {
   position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  overflow: hidden;
-  border: 1px solid var(--color-line);
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+  align-items: center;
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, var(--color-bg-1), var(--color-bg) 85%);
-  transition: border-color 0.3s;
-}
-.case-feature::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  right: -15%;
-  bottom: -35%;
-  width: 85%;
-  height: 90%;
-  background: radial-gradient(closest-side, color-mix(in oklch, var(--tint) 26%, transparent), transparent);
-  opacity: 0.55;
-  transition: opacity 0.6s var(--ease-out);
-  pointer-events: none;
-}
-.case-feature:hover {
-  border-color: var(--color-line-2);
-}
-.case-feature:hover::before {
-  opacity: 1;
 }
 .case-feature:has(.cf-link:focus-visible) {
   outline: 2px solid var(--color-fg);
-  outline-offset: 4px;
+  outline-offset: 8px;
 }
 @media (min-width: 64rem) {
   .case-feature {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    min-height: 36rem;
+    gap: clamp(2.5rem, 4vw, 4.5rem);
   }
 }
+/* painel opaco: nada da cena 3D passa por trás do texto */
 .cf-text {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  padding: clamp(1.5rem, 3vw, 3rem);
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--color-bg-1), var(--color-bg) 85%);
+  box-shadow: 0 40px 90px -50px oklch(0 0 0 / 0.9);
+  transition: border-color 0.3s;
+}
+.cf-text::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -30%;
+  bottom: -40%;
+  width: 110%;
+  height: 80%;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--tint) 22%, transparent), transparent);
+  opacity: 0.6;
+  transition: opacity 0.6s var(--ease-out);
+  pointer-events: none;
+}
+.case-feature:hover .cf-text {
+  border-color: var(--color-line-2);
+}
+.case-feature:hover .cf-text::before {
+  opacity: 1;
+}
+@media (min-width: 64rem) {
+  .cf-text {
+    min-height: 32rem;
+  }
 }
 .cf-kicker {
   display: flex;
@@ -924,53 +969,51 @@
   max-width: 42ch;
   text-wrap: pretty;
 }
+/* número à esquerda, legenda à direita, colunas alinhadas entre as linhas */
 .cf-highlights {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.9rem 1.25rem;
   margin-top: auto;
   padding-top: 1.5rem;
   border-top: 1px solid var(--color-line);
 }
+.cf-highlights > div {
+  display: contents;
+}
+/* celular estreito: número em cima da legenda (um valor longo não espreme as legendas) */
+@media (max-width: 30rem) {
+  .cf-highlights {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.3rem;
+  }
+  .cf-highlights > div + div .cf-hl-value {
+    margin-top: 0.7rem;
+  }
+}
 .cf-hl-value {
-  font-size: clamp(1.25rem, 0.95rem + 1vw, 1.875rem);
+  font-size: clamp(1.25rem, 0.95rem + 1vw, 1.75rem);
   line-height: 1.05;
   font-weight: 600;
   letter-spacing: -0.025em;
   font-variation-settings: "wdth" 104;
   font-variant-numeric: tabular-nums;
   color: var(--color-fg);
-  text-wrap: balance;
 }
 .cf-hl-label {
-  margin-top: 0.4rem;
+  /* rótulo curto: sem palavra sozinha na última linha (só aqui: "pretty" na página toda custa layout) */
+  text-wrap: pretty;
   font-size: var(--t-sm);
   line-height: 1.35;
   color: var(--color-fg-3);
 }
-/* no celular cada número vira uma linha: valor à esquerda, legenda à direita */
-@media (max-width: 47.99rem) {
-  .cf-highlights > div {
-    display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    align-items: baseline;
-    gap: 1rem;
-  }
-  .cf-hl-label {
-    margin-top: 0;
-  }
-}
-@media (min-width: 48rem) {
-  .cf-highlights {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-}
 .cf-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  gap: 0.6rem 1rem;
 }
 .cf-cta {
   display: inline-flex;
@@ -987,48 +1030,25 @@
 .case-feature:hover .cf-cta svg {
   translate: 4px 0;
 }
+/* o print fica solto no espaço: é ali que a nuvem do projeto se condensa */
 .cf-visual {
   position: relative;
   display: flex;
-  align-items: flex-end;
-  padding: 0 1.25rem 1.25rem;
+  align-items: center;
+  justify-content: center;
 }
 .cf-shot {
   width: 100%;
 }
-@media (min-width: 64rem) {
-  .cf-visual {
-    padding: 3rem 0 0;
-  }
-  .cf-shot {
-    width: 114%;
-    translate: 0 2.5rem;
-    transition: translate 0.8s var(--ease-out);
-  }
-  .case-feature:hover .cf-shot {
-    translate: -1.25rem 1.25rem;
-  }
-  .cf-shot.cf-shot-bare,
-  .case-feature:hover .cf-shot.cf-shot-bare {
-    width: 100%;
-    translate: none;
-    align-self: center;
-    padding-right: clamp(1.5rem, 3vw, 3rem);
-  }
-  .cf-visual:has(.cf-shot-bare) {
-    align-items: center;
-    padding-top: 0;
-  }
-}
 .cf-arch {
   width: 100%;
-  padding: 0.5rem 0.25rem 0.75rem;
 }
-@media (min-width: 64rem) {
-  .cf-arch {
-    padding: 0 clamp(1.5rem, 3vw, 3rem) clamp(1.5rem, 3vw, 3rem) 0;
-    align-self: center;
-  }
+/* o diagrama ganha um fundo próprio: o texto dele não fica em cima dos pontos */
+.cf-arch-svg {
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
 }
 .cf-arch-flow {
   display: none;
@@ -1049,6 +1069,7 @@
     padding: 0.25rem 0.6rem;
     border: 1px solid color-mix(in oklch, var(--tint) 35%, var(--color-line-2));
     border-radius: 999px;
+    background: var(--color-bg);
   }
   .cf-arch-flow li + li::before {
     content: "→";
@@ -1058,33 +1079,47 @@
   }
 }
 .cf-arch-note {
+  width: fit-content;
   max-width: 44ch;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  /* borda esfumada: o fundo da legenda não abre um buraco reto na nuvem */
+  box-shadow: 0 0 22px 12px var(--color-bg);
   text-transform: none;
   letter-spacing: 0;
   line-height: 1.5;
 }
+/* celular: o texto da legenda alinha com os cartões do caminho logo abaixo */
+@media (max-width: 47.99rem) {
+  .cf-arch-note {
+    margin-left: -0.75rem;
+  }
+}
 
 /* ---------- cartão de destaque (Esquadro) ---------- */
+/* o título cabe no painel: limitado pela largura do próprio painel (container query) */
 .h-flagship {
-  font-size: var(--t-4xl);
+  font-size: min(var(--t-4xl), 19cqi);
   line-height: 0.95;
   font-weight: 640;
   letter-spacing: -0.04em;
   font-variation-settings: "wdth" 118;
 }
-.cf-flagship {
+.cf-flagship .cf-text {
   border-color: color-mix(in oklch, var(--color-brand) 45%, var(--color-line-2));
-  background:
-    linear-gradient(180deg, color-mix(in oklch, var(--color-brand-wash) 38%, var(--color-bg-1)), var(--color-bg) 70%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--color-brand-wash) 38%, var(--color-bg-1)),
+    var(--color-bg) 70%
+  );
 }
-.cf-flagship::before {
+.cf-flagship .cf-text::before {
   opacity: 0.85;
-  width: 100%;
-  height: 110%;
   background: radial-gradient(closest-side, color-mix(in oklch, var(--color-brand) 30%, transparent), transparent);
 }
-.cf-flagship:hover {
+.cf-flagship:hover .cf-text {
   border-color: color-mix(in oklch, var(--color-brand) 70%, var(--color-line-2));
 }
 .cf-badge {
@@ -1106,11 +1141,10 @@
 .cf-phone {
   position: absolute;
   z-index: 2;
-  left: 1.25rem;
-  bottom: 0.5rem;
+  left: 0;
+  bottom: 0;
   width: clamp(6.5rem, 26vw, 9.5rem);
   filter: drop-shadow(0 24px 40px oklch(0 0 0 / 0.6));
-  transition: translate 0.8s var(--ease-out);
 }
 .cf-phone .frame-phone {
   border-radius: 1.4rem;
@@ -1120,17 +1154,15 @@
   border-radius: 1.15rem;
 }
 .cf-flagship .cf-visual {
-  padding-bottom: 3.5rem;
-}
-.cf-flagship .cf-visual .cf-shot {
-  padding-left: 18%;
+  padding: 0 0 2.5rem 18%;
 }
 .cf-sectors {
   display: grid;
   gap: 1rem;
   padding: 1.5rem clamp(1.5rem, 3vw, 3rem) clamp(1.5rem, 3vw, 2.25rem);
-  border-top: 1px solid var(--color-line);
-  background: oklch(0 0 0 / 0.18);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-1);
 }
 .cf-sector-list {
   display: grid;
@@ -1139,6 +1171,7 @@
 }
 .cf-sector {
   display: grid;
+  align-content: start;
   gap: 0.2rem;
   padding: 0.85rem 1rem;
   border: 1px dashed var(--color-line-2);
@@ -1151,7 +1184,7 @@
 }
 .cf-sector-name {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   font-weight: 600;
   font-variation-settings: "wdth" 108;
@@ -1159,6 +1192,8 @@
 .cf-sector-name::before {
   content: "";
   flex: none;
+  /* alinhado à primeira linha do nome ("Residential / buildings") */
+  margin-top: calc(0.5lh - 0.25rem);
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
@@ -1180,35 +1215,33 @@
   font-size: var(--t-sm);
   color: var(--color-fg-2);
 }
+@media (max-width: 30rem) {
+  .cf-sector {
+    padding: 0.75rem 0.8rem;
+  }
+  /* "Condomínio" cabe inteiro: fonte menor e mais estreita, sem quebrar a palavra */
+  .cf-sector-name {
+    font-size: var(--t-sm);
+    font-variation-settings: "wdth" 90;
+  }
+}
+@media (max-width: 22rem) {
+  .cf-sector-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (min-width: 48rem) {
   .cf-sector-list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @media (min-width: 64rem) {
-  .cf-flagship {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    min-height: 44rem;
-  }
   .cf-flagship .cf-visual {
-    align-items: center;
     padding: 3rem 0 3rem 4.5rem;
   }
-  .cf-flagship .cf-visual .cf-shot {
-    width: 118%;
-    padding-left: 0;
-    translate: none;
-  }
-  .cf-flagship:hover .cf-visual .cf-shot {
-    translate: -1rem 0;
-  }
   .cf-phone {
-    left: 0.75rem;
-    bottom: 2.25rem;
+    bottom: 1.5rem;
     width: clamp(8.5rem, 11vw, 10.5rem);
-  }
-  .cf-flagship:hover .cf-phone {
-    translate: 0 -0.6rem;
   }
   .cf-sectors {
     grid-column: 1 / -1;
@@ -1308,6 +1341,16 @@
 .arch-static .arch-scroll {
   overflow: visible;
 }
+/* há mais diagrama para o lado: a borda esmaece (no tablet ele rola de lado; no celular viram cartões) */
+.arch-scroll[data-more-right] {
+  mask-image: linear-gradient(to right, #000 82%, transparent);
+}
+.arch-scroll[data-more-left] {
+  mask-image: linear-gradient(to left, #000 82%, transparent);
+}
+.arch-scroll[data-more-left][data-more-right] {
+  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+}
 .arch-svg {
   width: 100%;
   height: auto;
@@ -1374,6 +1417,82 @@
   font-family: var(--font-mono);
   font-size: 12px;
 }
+/* celular: no lugar do SVG (pequeno demais ou cortado), o passo vira pares "de → para" em letra de leitura */
+.arch-mobile {
+  display: none;
+}
+@media (max-width: 47.99rem) {
+  .arch:not(.arch-static) .arch-scroll {
+    display: none;
+  }
+  .arch-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-height: calc(var(--pairs, 1) * 4.5rem + (var(--pairs, 1) - 1) * 0.6rem);
+  }
+  .arch-mobile[data-overview] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.45rem;
+  }
+  .arch-m-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  .arch-m-node {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    min-height: 4.5rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid color-mix(in oklch, var(--tint) 70%, var(--color-line-2));
+    border-radius: 10px;
+    background: var(--color-bg-1);
+  }
+  .arch-m-node[data-kind="client"] {
+    background: var(--color-bg);
+  }
+  .arch-m-node[data-kind="store"] {
+    background: var(--color-bg-2);
+  }
+  .arch-m-node[data-kind="model"] {
+    background: color-mix(in oklch, var(--tint) 10%, var(--color-bg-1));
+  }
+  .arch-m-node[data-kind="guard"] {
+    border-style: dashed;
+  }
+  .arch-m-label {
+    font-size: var(--t-sm);
+    font-weight: 560;
+    line-height: 1.25;
+    color: var(--color-fg);
+    overflow-wrap: anywhere;
+  }
+  .arch-m-sub {
+    font-family: var(--font-mono);
+    font-size: var(--t-2xs);
+    line-height: 1.35;
+    color: var(--color-fg-2);
+    overflow-wrap: anywhere;
+  }
+  .arch-m-arrow {
+    align-self: center;
+    color: var(--tint);
+  }
+  .arch-m-pill {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--color-line-2);
+    border-radius: 999px;
+    font-size: var(--t-sm);
+    color: var(--color-fg);
+  }
+}
+
 .arch-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1405,6 +1524,23 @@
   font-size: var(--t-2xs);
   color: var(--color-fg-3);
   transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.arch-dot-all {
+  width: auto;
+  padding-inline: 0.75rem;
+}
+@media (max-width: 30rem) {
+  .arch-steps {
+    gap: 0.3rem;
+  }
+  .arch-dot {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .arch-dot-all {
+    width: auto;
+    padding-inline: 0.6rem;
+  }
 }
 .arch-dot:hover {
   color: var(--color-fg);
@@ -1558,6 +1694,11 @@
 }
 .row:first-child {
   padding-top: 0;
+}
+/* o bloco seguinte já abre com uma linha: sem divisória dupla */
+.row:last-child,
+.stack-row:last-child {
+  border-bottom: 0;
 }
 @media (min-width: 48rem) {
   .row {
@@ -1762,10 +1903,17 @@
   overflow-wrap: break-word;
 }
 @media (max-width: 30rem) {
+  /* o endereço não quebra no meio: se não couber, o "Copiar" desce */
   .copy-email {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
     gap: 0.6rem;
-    padding-left: 1rem;
+    padding: 0.55rem 0.5rem 0.55rem 1rem;
+    border-radius: 1.5rem;
     font-size: 0.875rem;
+  }
+  .copy-email-text {
+    white-space: nowrap;
   }
   .copy-email-state {
     padding: 0.45rem 0.6rem;
@@ -1821,6 +1969,14 @@
   mask-image: linear-gradient(90deg, transparent, #000 70%);
   opacity: 0.85;
   pointer-events: none;
+}
+/* celular: o texto ocupa a largura toda, então as listras viram uma faixa na margem, sem passar atrás dele */
+@media (max-width: 47.99rem) {
+  .contact-card::before {
+    width: 0.9rem;
+    mask-image: none;
+    opacity: 1;
+  }
 }
 @media (min-width: 64rem) {
   .contact-card::before {
@@ -2081,7 +2237,9 @@
   .gallery-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .gallery-fig.is-wide {
+  .gallery-fig.is-wide,
+  /* gráfico só se lê em largura total (legenda e eixos têm letra pequena) */
+  .gallery-fig:has(.frame-bare) {
     grid-column: span 2;
   }
 }
@@ -2102,8 +2260,14 @@
   font-variant-numeric: tabular-nums;
 }
 .gallery-phones .gallery-fig {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 17rem;
+}
+/* prints de celular com alturas diferentes: o botão de ampliar e a legenda ficam na mesma linha */
+.gallery-phones .zoom {
+  flex: 1;
 }
 .case-metrics {
   display: grid;
@@ -2205,12 +2369,15 @@
   align-items: center;
   gap: 0.75rem;
   min-height: 3.25rem;
+  padding-block: 0.6rem;
   border-bottom: 1px solid var(--color-line);
   font-size: var(--t-lg);
   transition: padding 0.3s var(--ease-out), color 0.2s;
 }
 .nf-link .label {
+  flex: none;
   margin-left: auto;
+  white-space: nowrap;
 }
 .nf-link:hover {
   padding-left: 0.5rem;
@@ -2430,6 +2597,26 @@
 .cv-skills dd {
   color: var(--ink-2);
 }
+/* na tela, mais respiro entre os grupos e rótulo mais largo ("Frontend and mobile" numa linha);
+   no papel fica como está, para o currículo caber em 2 páginas */
+@media screen {
+  .cv-skills {
+    gap: 0.45rem;
+  }
+  .cv-skills > div {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+  }
+}
+/* celular: o rótulo vai para cima e a lista ganha a largura toda (nada de "Route / 53") */
+@media screen and (max-width: 30rem) {
+  .cv-skills {
+    gap: 0.6rem;
+  }
+  .cv-skills > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+}
 .cv-foot {
   padding-top: 1.1rem;
   font-size: 0.75rem;
@@ -2507,6 +2694,12 @@
 .case-contact-actions .link-u {
   display: inline-block;
   padding-block: 0.35rem;
+}
+/* celular: o botão ocupa a linha e os dois links ficam juntos embaixo (nenhum sobra sozinho) */
+@media (max-width: 30rem) {
+  .case-contact-actions > :first-child {
+    flex-basis: 100%;
+  }
 }
 
 /* =========================================================
@@ -2644,27 +2837,50 @@
   background: color-mix(in oklch, var(--color-bg) 82%, transparent);
   backdrop-filter: blur(6px);
   color: var(--color-fg-2);
-  opacity: 0;
-  translate: 0 0.25rem;
-  transition:
-    opacity 0.2s,
-    translate 0.2s var(--ease-out);
+  transition: color 0.2s;
+}
+/* o ícone de ampliar fica sempre visível; o texto só aparece no hover ou no foco */
+.zoom-hint-text {
+  display: none;
 }
 .zoom-btn:hover .zoom-hint,
 .zoom-btn:focus-visible .zoom-hint {
-  opacity: 1;
-  translate: 0 0;
+  color: var(--color-fg);
+}
+.zoom-btn:hover .zoom-hint-text,
+.zoom-btn:focus-visible .zoom-hint-text {
+  display: inline;
 }
 /* no toque não há hover: fica só o ícone, pequeno, no canto (não cobre o print) */
 @media (hover: none) {
   .zoom-hint {
-    opacity: 1;
-    translate: 0 0;
     padding: 0.3rem;
   }
-  .zoom-hint-text {
-    display: none;
-  }
+}
+/* o ícone não cobre o print: na moldura do navegador ele vai para a barra; no gráfico e no
+   celular, para baixo, fora da imagem */
+.zoom:has(.frame-browser) .zoom-btn {
+  align-items: flex-start;
+  padding: 0.25rem 0.45rem;
+}
+.zoom:has(.frame-browser) .zoom-hint {
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+  padding-block: 0.1rem;
+}
+/* gráfico: o canto tem barra ou escala de cor, então o ícone fica embaixo, fora da imagem */
+.zoom:has(.frame-bare) {
+  padding-bottom: 2.4rem;
+}
+.zoom:has(.frame-bare) .zoom-btn {
+  padding: 0;
+}
+.zoom:has(.frame-phone) {
+  padding-bottom: 2.4rem;
+}
+.zoom:has(.frame-phone) .zoom-btn {
+  justify-content: center;
+  padding: 0;
 }
 .zoom-dialog {
   inset: 0;
@@ -2717,13 +2933,19 @@
   }
 }
 @media print {
+  .journey-stage,
   .zoom-btn,
   .zoom-dialog {
     display: none !important;
   }
+  /* impresso, o visual que a jornada estava controlando volta a aparecer */
+  [data-form],
+  [data-journey-case] .cf-visual {
+    opacity: 1 !important;
+  }
 }
 
-/* passos do diagrama em texto (equivalente textual; no celular o diagrama rola de lado) */
+/* passos do diagrama em texto (equivalente textual do diagrama) */
 .arch-text {
   grid-column: 1 / -1;
   font-size: var(--t-sm);
@@ -2764,9 +2986,6 @@
 }
 
 /* luz que segue o cursor nos cartões de case (Motion) */
-.case-feature {
-  isolation: isolate;
-}
 .spotlight {
   position: absolute;
   inset: 0;

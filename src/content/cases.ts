@@ -62,8 +62,8 @@ export const cases: CaseStudy[] = [
       en: "A company I co-founded with a partner who is a maintenance engineer. He handles the maintenance know-how and sales; the whole technical side is mine.",
     },
     status: {
-      pt: "Em produção · cliente pagante desde jul/2026",
-      en: "In production · paying customer since Jul 2026",
+      pt: "Em produção · cliente pagante desde jul/2026",
+      en: "In production · paying customer since Jul 2026",
     },
     stack: ["Next.js 16", "FastAPI", "PostgreSQL RLS", "IndexedDB", "Service Worker", "Capacitor", "OpenAI", "AWS + Vercel"],
     links: [{ label: { pt: "Site do produto", en: "Product site" }, href: "https://esquadro.vercel.app/site" }],
@@ -85,8 +85,8 @@ export const cases: CaseStudy[] = [
       },
     },
     sectors: [
-      { name: { pt: "Indústria", en: "Industry" }, state: { pt: "em uso desde jul/2026", en: "in use since Jul 2026" }, live: true },
-      { name: { pt: "Hotel", en: "Hotels" }, state: { pt: "em uso desde dez/2026", en: "in use since Dec 2026" }, live: true },
+      { name: { pt: "Indústria", en: "Industry" }, state: { pt: "em uso desde jul/2026", en: "in use since Jul 2026" }, live: true },
+      { name: { pt: "Hotel", en: "Hotels" }, state: { pt: "em uso desde dez/2026", en: "in use since Dec 2026" }, live: true },
       { name: { pt: "Aeroporto", en: "Airports" }, state: { pt: "módulo pronto, sem cliente ainda", en: "module ready, no customer yet" }, live: false },
       { name: { pt: "Condomínio", en: "Residential buildings" }, state: { pt: "módulo pronto, sem cliente ainda", en: "module ready, no customer yet" }, live: false },
     ],
@@ -108,8 +108,8 @@ export const cases: CaseStudy[] = [
       {
         title: { pt: "Isolamento garantido pelo banco", en: "Isolation enforced by the database" },
         body: {
-          pt: "Toda tabela tem FORCE ROW LEVEL SECURITY com a política tenant_id = current_setting('app.tenant_id'). A API faz SET LOCAL em cada transação e se conecta com um usuário que não é dono das tabelas nem tem BYPASSRLS. O CI cria esse mesmo usuário e roda os testes com ele. Os filtros no código continuam lá, como segunda camada.",
-          en: "Every table has FORCE ROW LEVEL SECURITY with the policy tenant_id = current_setting('app.tenant_id'). The API runs SET LOCAL in each transaction and connects as a user that neither owns the tables nor has BYPASSRLS. CI creates that same user and runs the tests with it. The filters in the code are still there, as a second layer.",
+          pt: "78 das 79 tabelas têm FORCE ROW LEVEL SECURITY com a política tenant_id = current_setting('app.tenant_id'). A API faz SET LOCAL em cada transação e se conecta com um usuário que não é dono das tabelas nem tem BYPASSRLS. O CI cria esse mesmo usuário e roda os testes com ele. Os filtros no código continuam lá, como segunda camada.",
+          en: "78 of the 79 tables have FORCE ROW LEVEL SECURITY with the policy tenant_id = current_setting('app.tenant_id'). The API runs SET LOCAL in each transaction and connects as a user that neither owns the tables nor has BYPASSRLS. CI creates that same user and runs the tests with it. The filters in the code are still there, as a second layer.",
         },
       },
       {
@@ -148,13 +148,13 @@ export const cases: CaseStudy[] = [
       },
       nodes: [
         { id: "qr", label: { pt: "QR do equipamento", en: "Equipment QR" }, sub: { pt: "chamado sem login", en: "ticket, no login" }, col: 0, row: 0, kind: "client" },
-        { id: "web", label: { pt: "Painel do gestor", en: "Manager app" }, sub: { pt: "Next.js", en: "Next.js" }, col: 0, row: 1, kind: "client" },
+        { id: "web", label: { pt: "Painel do gestor", en: "Manager dashboard" }, sub: { pt: "Next.js", en: "Next.js" }, col: 0, row: 1, kind: "client" },
         { id: "tech", label: { pt: "App do técnico", en: "Technician app" }, sub: { pt: "IndexedDB + fila", en: "IndexedDB + queue" }, col: 0, row: 2, kind: "client" },
-        { id: "ai", label: { pt: "Assistente", en: "Assistant" }, sub: { pt: "prepara, não grava", en: "prepares, never writes" }, col: 1, row: 0, kind: "model" },
-        { id: "api", label: { pt: "API FastAPI", en: "FastAPI API" }, sub: { pt: "módulos por empresa", en: "modules per company" }, col: 2, row: 1, kind: "service" },
+        { id: "ai", label: { pt: "Assistente", en: "Assistant" }, sub: { pt: "prepara, não grava", en: "prepares, doesn't write" }, col: 1, row: 0, kind: "model" },
+        { id: "api", label: { pt: "API FastAPI", en: "FastAPI" }, sub: { pt: "módulos por empresa", en: "modules per company" }, col: 1, row: 1, kind: "service" },
         { id: "cron", label: { pt: "Crons", en: "Crons" }, sub: { pt: "preventivas viram OS", en: "preventives become WOs" }, col: 1, row: 2, kind: "service" },
-        { id: "rls", label: { pt: "SET LOCAL", en: "SET LOCAL" }, sub: { pt: "app.tenant_id", en: "app.tenant_id" }, col: 3, row: 1, kind: "guard" },
-        { id: "pg", label: { pt: "Postgres", en: "Postgres" }, sub: { pt: "FORCE RLS", en: "FORCE RLS" }, col: 4, row: 1, kind: "store" },
+        { id: "rls", label: { pt: "SET LOCAL", en: "SET LOCAL" }, sub: { pt: "app.tenant_id", en: "app.tenant_id" }, col: 2, row: 1, kind: "guard" },
+        { id: "pg", label: { pt: "Postgres", en: "Postgres" }, sub: { pt: "FORCE RLS", en: "FORCE RLS" }, col: 3, row: 1, kind: "store" },
       ],
       edges: [
         { from: "qr", to: "api", step: 1 },
@@ -166,7 +166,7 @@ export const cases: CaseStudy[] = [
         { from: "rls", to: "pg", step: 5 },
       ],
       steps: [
-        { pt: "Quem vê o defeito lê o QR e abre o chamado sem conta. O gestor trabalha no painel.", en: "Whoever spots the fault scans the QR and opens a ticket without an account. The manager works in the web app." },
+        { pt: "Quem vê o defeito lê o QR e abre o chamado sem conta. O gestor trabalha no painel.", en: "Whoever spots the fault scans the QR and opens a ticket without an account. The manager works in the dashboard." },
         { pt: "O técnico trabalha offline. Quando o sinal volta, a fila é enviada com Idempotency-Key.", en: "The technician works offline. When the signal returns, the queue is sent with an Idempotency-Key." },
         { pt: "A assistente usa o token do próprio usuário e só grava depois de uma confirmação de uso único.", en: "The assistant uses the user's own token and only writes after a single-use confirmation." },
         { pt: "Todo dia, os planos preventivos geram as ordens de serviço da semana.", en: "Every day, preventive plans generate the week's work orders." },
@@ -210,8 +210,8 @@ export const cases: CaseStudy[] = [
         src: eImportar,
         frame: "browser",
         url: "…/importar",
-        alt: { pt: "Importador de cadastro a partir de exportação do SAP ou planilha.", en: "Importer for records exported from SAP or a spreadsheet." },
-        caption: { pt: "O cadastro vem do SAP, do TOTVS ou de planilha.", en: "Records come in from SAP, TOTVS or a spreadsheet." },
+        alt: { pt: "Importador de cadastro a partir de exportação do ERP ou de planilha.", en: "Importer for records exported from the ERP or a spreadsheet." },
+        caption: { pt: "O cadastro vem do ERP ou de planilha.", en: "Records come in from the ERP or a spreadsheet." },
       },
       {
         src: eCusto,
@@ -230,7 +230,7 @@ export const cases: CaseStudy[] = [
     ],
     result: {
       pt: "Do primeiro commit, em 7 de julho de 2026, ao primeiro cliente pagante foram nove dias. Esse cliente é uma indústria, que usa o sistema desde julho. Em dezembro, um hotel montou a conta dele com os quartos por andar, e o Esquadro passou a ler a ocupação do PMS que o hotel já usava. Hoje são 46 módulos de API, app Android assinado e assistente de IA em produção desde novembro. A Kinid também escolheu o Esquadro para cuidar da manutenção dos hotéis do PMS dela, e a integração entre os dois está em andamento. Os módulos de aeroporto e condomínio estão prontos, mas por enquanto só em contas de demonstração.",
-      en: "From the first commit, on July 7, 2026, to the first paying customer took nine days. That customer is a factory, which has used the system since July. In December, a hotel set up its account with its rooms by floor, and Esquadro started reading occupancy from the PMS the hotel already used. Today there are 46 API modules, a signed Android app and an AI assistant in production since November. Kinid also chose Esquadro to handle maintenance for the hotels on its PMS, and the integration between the two is under way. The airport and condominium modules are ready, but for now only on demo accounts.",
+      en: "From the first commit, on July 7, 2026, to the first paying customer took nine days. That customer is a factory, which has used the system since July. In December, a hotel set up its account with its rooms by floor, and Esquadro started reading occupancy from the PMS the hotel already used. Today there are 46 API modules, a signed Android app and an AI assistant in production since November. Kinid also chose Esquadro to handle maintenance for the hotels on its PMS, and the integration between the two is under way. The airport and residential-building modules are ready, but for now only on demo accounts.",
     },
     next: {
       pt: "Falta publicar o app na Play Store e levar os módulos de aeroporto e condomínio para clientes reais.",
@@ -264,11 +264,11 @@ export const cases: CaseStudy[] = [
     },
     context: {
       pt: "Kinid Tech. O PMS foi começado por outro engenheiro da equipe. Entrei nele em 22/09/2026 com uma análise do projeto e, a partir de outubro, assumi a maior parte do desenvolvimento.",
-      en: "Kinid Tech. The PMS was started by another engineer on the team. I joined it on Sep 22, 2026 with an analysis of the project and, from October on, took over most of the development.",
+      en: "Kinid Tech. The PMS was started by another engineer on the team. I joined it on Sep 22, 2026 with an analysis of the project and, from October on, took over most of the development.",
     },
     status: {
-      pt: "No ar · demonstração com hotel fictício",
-      en: "Live · demo with a fictional hotel",
+      pt: "No ar · demonstração com hotel fictício",
+      en: "Live · demo with a fictional hotel",
     },
     stack: ["FastAPI", "PostgreSQL (RDS)", "Triggers + outbox", "Channex", "React", "Vite", "AWS EB"],
     cover: {
@@ -317,7 +317,7 @@ export const cases: CaseStudy[] = [
         },
       },
       {
-        title: { pt: "Dado pessoal cifrado e cargo com o mínimo", en: "Encrypted personal data and least-privilege roles" },
+        title: { pt: "Dado pessoal cifrado, e cada cargo vê só o necessário", en: "Encrypted personal data, and each role sees only what it needs" },
         body: {
           pt: "Endereço e acompanhantes da ficha do hóspede ficam cifrados no banco. O cargo de governança vê a reserva sem contato nem valores. O hotel pode exportar ou anonimizar a ficha de um hóspede, como a LGPD exige.",
           en: "Address and companions on the guest registration are encrypted in the database. The housekeeping role sees the booking without contact details or amounts. The hotel can export or anonymize a guest's record, as Brazil's data protection law requires.",
@@ -338,7 +338,7 @@ export const cases: CaseStudy[] = [
       },
       nodes: [
         { id: "team", label: { pt: "Equipe do hotel", en: "Hotel staff" }, sub: { pt: "recepção · gestão", en: "front desk · management" }, col: 0, row: 1, kind: "client" },
-        { id: "api", label: { pt: "API FastAPI", en: "FastAPI API" }, sub: { pt: "permissão por cargo", en: "permissions per role" }, col: 1, row: 1, kind: "service" },
+        { id: "api", label: { pt: "API FastAPI", en: "FastAPI" }, sub: { pt: "permissão por cargo", en: "permissions per role" }, col: 1, row: 1, kind: "service" },
         { id: "ledger", label: { pt: "Razão", en: "Ledger" }, sub: { pt: "conta · fechamento", en: "account · daily close" }, col: 1, row: 0, kind: "guard" },
         { id: "pg", label: { pt: "Postgres", en: "Postgres" }, sub: { pt: "gatilhos por tabela", en: "per-table triggers" }, col: 2, row: 1, kind: "store" },
         { id: "outbox", label: { pt: "Fila de eventos", en: "Event queue" }, sub: { pt: "o que mudou", en: "what changed" }, col: 3, row: 1, kind: "store" },
@@ -442,8 +442,8 @@ export const cases: CaseStudy[] = [
       en: "Kinid Tech, a real-estate and hospitality platform, with a team of 5 engineers.",
     },
     status: {
-      pt: "Em produção · atendimento.halugo.com desde 27/11/2026",
-      en: "In production · atendimento.halugo.com since Nov 27, 2026",
+      pt: "Em produção · atendimento.halugo.com desde 27/11/2026",
+      en: "In production · atendimento.halugo.com since Nov 27, 2026",
     },
     stack: ["FastAPI", "PostgreSQL (RDS)", "OpenAI tool calling", "WhatsApp Cloud API", "Asaas", "React", "AWS EB + ALB"],
     links: [
@@ -462,7 +462,7 @@ export const cases: CaseStudy[] = [
     highlights: [
       { value: "1.001/1.263", label: { pt: "itens iguais ou melhores que a ferramenta anterior", en: "items equal or better than the previous tool" }, source: "documento interno da Kinid: revisão de paridade de 06/12/2026" },
       { value: "40", label: { pt: "conversas de teste rodam a cada mudança", en: "test conversations run on every change" }, source: "documento interno da Kinid: publicação de 15/12/2026" },
-      { value: "1.796", label: { pt: "commits meus no backend da Kinid (69% do total)", en: "commits of mine in the Kinid backend, 69% of the total" }, source: "histórico de commits do backend da Kinid, por autor" },
+      { value: "1.796", label: { pt: "commits meus em todo o backend da Kinid, onde o Concierge roda (69% do total)", en: "commits of mine across the whole Kinid backend, where Concierge runs (69% of the total)" }, source: "histórico de commits do backend da Kinid, por autor" },
     ],
     summary: {
       pt: "A rede de 7 hotéis do grupo pagava uma ferramenta de mercado para ter chat com IA e uma central de WhatsApp. Em outubro de 2026 recebi uma lista de 32 requisitos e construí uma versão nossa, ligada ao PMS. A assistente responde no site e no WhatsApp oficial do hotel, consulta preço e disponibilidade, abre a pré-reserva e manda o link de pagamento, que cai na conta do próprio hotel. A equipe acompanha as conversas num monitor ao vivo e pode assumir qualquer uma delas.",
@@ -512,12 +512,12 @@ export const cases: CaseStudy[] = [
     architecture: {
       caption: {
         pt: "O caminho de uma mensagem, da pergunta do hóspede até o card que anda sozinho no funil da equipe.",
-        en: "The path of one message, from the guest's question to the card that moves on its own on the staff's board.",
+        en: "The path of one message, from the guest's question to the card that moves on its own along the staff's pipeline.",
       },
       nodes: [
         { id: "guest", label: { pt: "Hóspede", en: "Guest" }, sub: { pt: "site · WhatsApp", en: "website · WhatsApp" }, col: 0, row: 1, kind: "client" },
-        { id: "api", label: { pt: "API FastAPI", en: "FastAPI API" }, sub: { pt: "hotel da sessão", en: "hotel from session" }, col: 1, row: 1, kind: "service" },
-        { id: "guard", label: { pt: "Guardas", en: "Guards" }, sub: { pt: "orçamento · CPF oculto", en: "budget · ID masked" }, col: 2, row: 0, kind: "guard" },
+        { id: "api", label: { pt: "API FastAPI", en: "FastAPI" }, sub: { pt: "hotel da sessão", en: "hotel from session" }, col: 1, row: 1, kind: "service" },
+        { id: "guard", label: { pt: "Travas", en: "Guards" }, sub: { pt: "orçamento · CPF oculto", en: "budget · ID masked" }, col: 2, row: 0, kind: "guard" },
         { id: "loop", label: { pt: "Laço de IA", en: "AI loop" }, sub: { pt: "tool calling", en: "tool calling" }, col: 2, row: 1, kind: "model" },
         { id: "pms", label: { pt: "PMS", en: "PMS" }, sub: { pt: "preço e disponibilidade", en: "rates and availability" }, col: 3, row: 0, kind: "store" },
         { id: "prop", label: { pt: "Proposta", en: "Proposal" }, sub: { pt: "uso único · SAVEPOINT", en: "single-use · SAVEPOINT" }, col: 3, row: 1, kind: "guard" },
@@ -537,12 +537,12 @@ export const cases: CaseStudy[] = [
       ],
       steps: [
         { pt: "A mensagem chega pelo widget do site ou pelo WhatsApp oficial do hotel.", en: "The message arrives through the website widget or the hotel's official WhatsApp." },
-        { pt: "A API identifica o hotel e passa pelas guardas: reserva o orçamento e mascara CPF e cartão.", en: "The API identifies the hotel and runs the guards: it reserves the budget and masks tax ID and card." },
+        { pt: "A API identifica o hotel e passa pelas travas: reserva o orçamento e mascara CPF e cartão.", en: "The API identifies the hotel and runs the guards: it reserves the budget and masks tax ID and card." },
         { pt: "O laço de IA escolhe a ferramenta, sempre com o hotel da sessão autenticada.", en: "The AI loop picks a tool, always scoped to the hotel from the authenticated session." },
         { pt: "Para cotar, consulta preço e disponibilidade no PMS.", en: "To quote, it reads rates and availability from the PMS." },
         { pt: "Para reservar, gera uma proposta de uso único em vez de gravar direto.", en: "To book, it creates a single-use proposal instead of writing directly." },
         { pt: "A proposta vira pré-reserva, e o link de pagamento sai da conta do próprio hotel.", en: "The proposal becomes a pre-booking, and the payment link comes from the hotel's own account." },
-        { pt: "O Postgres avisa o monitor ao vivo, e o card anda sozinho no funil da equipe.", en: "Postgres notifies the live monitor, and the card moves on its own along the staff's board." },
+        { pt: "O Postgres avisa o monitor ao vivo, e o card anda sozinho no funil da equipe.", en: "Postgres notifies the live monitor, and the card moves on its own along the staff's pipeline." },
       ],
     },
     gallery: [
@@ -607,16 +607,16 @@ export const cases: CaseStudy[] = [
     },
     year: "2026",
     role: {
-      pt: "Coautor, com outro engenheiro · fiquei com a distribuição de leads e as integrações",
-      en: "Co-author, with another engineer · I owned lead distribution and the integrations",
+      pt: "Coautor, com outro engenheiro. Fiquei com a distribuição de leads e as integrações",
+      en: "Co-author, with another engineer. I owned lead distribution and the integrations",
     },
     context: {
       pt: "Kinid Tech. Em agosto de 2026, uma rede imobiliária com quatro filiais decidiu trocar o CRM que pagava pelo Vitrine. Ela tinha seis funis e cerca de 6.300 leads.",
       en: "Kinid Tech. In August 2026, a real-estate network with four branches decided to replace the CRM it paid for with Vitrine. It had six funnels and about 6,300 leads.",
     },
     status: {
-      pt: "Em produção com a rede desde set/2026",
-      en: "In production with the network since Sep 2026",
+      pt: "Em produção numa rede imobiliária desde set/2026",
+      en: "In production at a real-estate network since Sep 2026",
     },
     stack: ["FastAPI", "PostgreSQL", "React", "WhatsApp Cloud API", "Meta Lead Ads"],
     links: [{ label: { pt: "Site do produto", en: "Product site" }, href: "https://vitrine.id" }],
@@ -631,9 +631,9 @@ export const cases: CaseStudy[] = [
     },
     tint: "#99d8b6",
     highlights: [
-      { value: "208", label: { pt: "entregas contadas no código entre maio e setembro, 98 pedidas pelo cliente", en: "changes shipped between May and September, counted in the code; 98 were customer requests" }, source: "documento interno da Kinid: levantamento de valor de 16/09/2026, p.1" },
-      { value: "4.087", label: { pt: "testes automatizados cobrindo essas entregas", en: "automated tests covering those deliveries" }, source: "documento interno da Kinid: levantamento de valor de 16/09/2026" },
       { value: "6.277", label: { pt: "leads contados no quadro do CRM, que antes somava só os 4.000 mais recentes", en: "leads counted on the CRM board, which used to add up only the 4,000 most recent" }, source: "documento interno da Kinid: levantamento de valor de 16/09/2026" },
+      { value: "208", label: { pt: "entregas contadas no código entre maio e setembro, 98 pedidas pelo cliente", en: "deliveries counted in the code between May and September, 98 requested by the customer" }, source: "documento interno da Kinid: levantamento de valor de 16/09/2026, p.1" },
+      { value: "4.087", label: { pt: "testes automatizados cobrindo essas entregas", en: "automated tests covering those deliveries" }, source: "documento interno da Kinid: levantamento de valor de 16/09/2026" },
     ],
     summary: {
       pt: "O Vitrine dá a cada corretor e a cada imobiliária uma página pública com os imóveis e, por trás dela, um CRM em quadro, com comissões, metas, agenda e a roleta que distribui os leads entre os corretores. Construí o produto junto com outro engenheiro. Fiquei com a distribuição de leads e com as integrações: WhatsApp, os formulários de anúncio da Meta e a migração do CRM que a rede usava antes.",
@@ -749,8 +749,9 @@ export const cases: CaseStudy[] = [
     ],
     result: {
       pt: "A rede usa o Vitrine desde setembro de 2026. Num levantamento de maio a setembro, contei 208 entregas no código, 98 delas pedidas pelo cliente, cobertas por 4.087 testes automatizados. É trabalho de equipe. A parte de distribuição e integrações foi a minha.",
-      en: "The network has used Vitrine since September 2026. In a review covering May to September, I counted 208 deliveries in the code, 98 of them requested by the customer, covered by 4,087 automated tests. It's team work. The distribution and integration side was mine.",
+      en: "The network has used Vitrine since September 2026. In a review covering May to September, I counted 208 deliveries in the code, 98 of them requested by the customer, covered by 4,087 automated tests. It's teamwork. The distribution and integration side was mine.",
     },
+    nextLabel: { pt: "Depois", en: "After that" },
     next: {
       pt: "No fim de setembro fui para o PMS da Halugo, e o outro engenheiro seguiu com o Vitrine.",
       en: "At the end of September I moved to the Halugo PMS, and the other engineer carried on with Vitrine.",
@@ -769,7 +770,7 @@ export const cases: CaseStudy[] = [
   {
     slug: "cloudin-ia",
     org: "CloudIn",
-    short: "CloudIn IA",
+    short: "CloudIn",
     kind: { pt: "IA · voz e AWS", en: "AI · voice and AWS" },
     title: { pt: "IA do CloudIn", en: "CloudIn AI" },
     tagline: {
@@ -834,7 +835,7 @@ export const cases: CaseStudy[] = [
         },
       },
       {
-        title: { pt: "A máquina nova que não voltava ao balanceador", en: "The new machine that never rejoined the load balancer" },
+        title: { pt: "A máquina nova que não entrava no balanceador", en: "The new machine that never joined the load balancer" },
         body: {
           pt: "A IA caiu duas vezes porque a máquina foi trocada e a nova não entrou no balanceador compartilhado. Liguei o target group ao Auto Scaling Group, que passou a registrar e remover instâncias sozinho, apliquei o mesmo ao outro produto do balanceador e escrevi o runbook de diagnóstico.",
           en: "The AI went down twice because its machine was replaced and the new one never joined the shared load balancer. I attached the target group to the Auto Scaling Group, which now registers and removes instances on its own, applied the same fix to the other product on that balancer and wrote the diagnosis runbook.",
@@ -849,27 +850,28 @@ export const cases: CaseStudy[] = [
       nodes: [
         { id: "guest", label: { pt: "Hóspede", en: "Guest" }, sub: { pt: "QR do quarto", en: "room QR" }, col: 0, row: 1, kind: "client" },
         { id: "tenant", label: { pt: "Valida o hotel", en: "Validate hotel" }, sub: { pt: "antes de gastar", en: "before spending" }, col: 1, row: 1, kind: "guard" },
-        { id: "whisper", label: { pt: "Whisper", en: "Whisper" }, sub: { pt: "voz para texto", en: "voice to text" }, col: 1, row: 0, kind: "model" },
+        { id: "whisper", label: { pt: "Whisper", en: "Whisper" }, sub: { pt: "voz para texto", en: "voice to text" }, col: 2, row: 0, kind: "model" },
         { id: "limits", label: { pt: "Limites", en: "Limits" }, sub: { pt: "IP · hotel · global", en: "IP · hotel · global" }, col: 2, row: 1, kind: "guard" },
-        { id: "cache", label: { pt: "Cache semântico", en: "Semantic cache" }, sub: { pt: "≥ 0,90 por hotel", en: "≥ 0.90 per hotel" }, col: 2, row: 0, kind: "store" },
+        { id: "cache", label: { pt: "Cache semântico", en: "Semantic cache" }, sub: { pt: "≥ 0,90 por hotel", en: "≥ 0.90 per hotel" }, col: 3, row: 0, kind: "store" },
         { id: "rag", label: { pt: "Responses API", en: "Responses API" }, sub: { pt: "file_search", en: "file_search" }, col: 3, row: 1, kind: "model" },
         { id: "kb", label: { pt: "Vector store", en: "Vector store" }, sub: { pt: "só deste hotel", en: "this hotel only" }, col: 4, row: 1, kind: "store" },
         { id: "tools", label: { pt: "Ferramentas", en: "Tools" }, sub: { pt: "ar · TV · luz · maré", en: "AC · TV · lights · tide" }, col: 3, row: 2, kind: "service" },
         { id: "room", label: { pt: "Quarto", en: "Room" }, sub: { pt: "comando via Firebase", en: "command via Firebase" }, col: 4, row: 2, kind: "client" },
       ],
       edges: [
-        { from: "guest", to: "whisper", step: 1 },
         { from: "guest", to: "tenant", step: 1 },
         { from: "tenant", to: "limits", step: 2 },
+        { from: "limits", to: "whisper", step: 2 },
         { from: "limits", to: "cache", step: 3 },
+        { from: "whisper", to: "cache", step: 3 },
         { from: "limits", to: "rag", step: 4 },
         { from: "rag", to: "kb", step: 4 },
         { from: "rag", to: "tools", step: 5 },
         { from: "tools", to: "room", step: 5 },
       ],
       steps: [
-        { pt: "A pergunta chega por texto ou áudio (o Whisper transcreve), com a chave do hotel no cabeçalho.", en: "The question arrives as text or audio (Whisper transcribes it), with the hotel key in the header." },
-        { pt: "Hotel desconhecido é recusado aqui, antes de qualquer custo.", en: "An unknown hotel is refused here, before any cost." },
+        { pt: "A pergunta chega por texto ou áudio, com a chave do hotel no cabeçalho. Hotel desconhecido é recusado aqui, antes de qualquer custo.", en: "The question arrives as text or audio, with the hotel key in the header. An unknown hotel is refused here, before any cost." },
+        { pt: "Os limites por IP, por hotel e global são conferidos. No áudio, o custo do Whisper é reservado antes de ele transcrever.", en: "The per-IP, per-hotel and global limits are checked. For audio, the Whisper cost is reserved before it transcribes." },
         { pt: "Se a mesma pergunta já foi respondida com base no conteúdo, a resposta sai do cache.", en: "If the same question was already answered from the content, the answer comes from the cache." },
         { pt: "Se não, a Responses API busca só no vector store daquele hotel.", en: "If not, the Responses API searches only that hotel's vector store." },
         { pt: "Para controlar o quarto, a IA chama uma ferramenta, que grava o comando para a controladora.", en: "To control the room, the AI calls a tool that writes the command for the room controller." },
@@ -880,7 +882,7 @@ export const cases: CaseStudy[] = [
       en: "The backend has about 20 hotels configured, each with its content synced to its own vector store and a monthly cleanup of orphaned files. After the load balancer fix, machine replacements stopped taking the AI down. Latency is measured four times a day, with an alert if P90 goes over 30 s.",
     },
     next: {
-      pt: "Os testes de isolamento e de prompt injection ainda são esqueletos marcados como pendentes. É a primeira coisa que eu faria hoje.",
+      pt: "Os testes de isolamento e de prompt injection ainda são esqueletos marcados como pulados. É a primeira coisa que eu faria hoje.",
       en: "The isolation and prompt-injection tests are still skeletons marked as skipped. It's the first thing I would do today.",
     },
     metrics: [
@@ -894,7 +896,7 @@ export const cases: CaseStudy[] = [
   {
     slug: "tcc-inflacao-veiculos",
     org: "CESAR School",
-    short: "TCC",
+    short: { pt: "TCC", en: "Thesis" },
     kind: { pt: "ML · séries temporais", en: "ML · time series" },
     title: { pt: "Previsão da inflação de veículos", en: "Forecasting vehicle inflation" },
     tagline: {
@@ -907,21 +909,21 @@ export const cases: CaseStudy[] = [
       pt: "CESAR School. Orientação da Profa. Natacha Brasileiro e coorientação da Profa. Gabrielle Canalle. Defendido em 6 de julho de 2026.",
       en: "CESAR School. Advised by Prof. Natacha Brasileiro and co-advised by Prof. Gabrielle Canalle. Defended on July 6, 2026.",
     },
-    status: { pt: "Defendido · jul/2026", en: "Defended · Jul 2026" },
-    stack: ["Python", "scikit-learn", "statsmodels", "LightGBM", "ruptures", "Streamlit", "Plotly"],
+    status: { pt: "Defendido · jul/2026", en: "Defended · Jul 2026" },
+    stack: ["Python", "scikit-learn", "statsmodels", "XGBoost", "LightGBM", "ruptures", "Streamlit", "Plotly"],
     links: [{ label: { pt: "Código no GitHub", en: "Code on GitHub" }, href: "https://github.com/Caiobadv/TCC" }],
     cover: {
       src: tRmse,
       frame: "bare",
       alt: {
         pt: "Gráfico do RMSE de cada modelo nos horizontes de 1, 3 e 6 meses; todos abaixo do modelo ingênuo.",
-        en: "Chart of each model's RMSE at 1, 3 and 6-month horizons; all below the naive baseline.",
+        en: "Chart of each model's RMSE at 1, 3 and 6-month horizons; all below the naive baseline (chart in Portuguese).",
       },
     },
     tint: "#b4a7df",
     highlights: [
-      { value: "−19,1%", label: { pt: "de erro (RMSE) em relação ao modelo ingênuo", en: "error (RMSE) compared with the naive model" }, source: "resultados_modelagem/34_tabela_final_comparativa.csv (0,8407 vs 1,0387)" },
-      { value: "132", label: { pt: "meses de dados de 5 fontes oficiais", en: "months of data from 5 official sources" }, source: "documentação do TCC: seção de dados" },
+      { value: "−19,1%", label: { pt: "de erro (RMSE) da combinação final em relação ao modelo ingênuo", en: "error (RMSE) of the final combination compared with the naive model" }, source: "resultados_modelagem/34_tabela_final_comparativa.csv (0,8407 vs 1,0387)" },
+      { value: "132", label: { pt: "meses de dados de 5 fontes públicas", en: "months of data from 5 public sources" }, source: "documentação do TCC: seção de dados" },
       { value: "3", label: { pt: "vazamentos de dados achados e corrigidos na auditoria", en: "data leaks found and fixed in the audit" }, source: "notas do repositório do TCC; apresentação da defesa, slide 7" },
     ],
     summary: {
@@ -968,11 +970,11 @@ export const cases: CaseStudy[] = [
         en: "From public data to the significance test.",
       },
       nodes: [
-        { id: "src", label: { pt: "5 fontes oficiais", en: "5 official sources" }, sub: { pt: "IBGE · BCB · IPEADATA…", en: "IBGE · BCB · IPEADATA…" }, col: 0, row: 1, kind: "store" },
+        { id: "src", label: { pt: "5 fontes públicas", en: "5 public sources" }, sub: { pt: "IBGE · BCB · +3", en: "IBGE · BCB · +3" }, col: 0, row: 1, kind: "store" },
         { id: "breaks", label: { pt: "Quebras", en: "Breaks" }, sub: { pt: "PELT + RBF", en: "PELT + RBF" }, col: 1, row: 0, kind: "guard" },
         { id: "panel", label: { pt: "Painel mensal", en: "Monthly panel" }, sub: { pt: "132 meses, 9 séries", en: "132 months, 9 series" }, col: 1, row: 1, kind: "service" },
         { id: "bt", label: { pt: "Backtest", en: "Backtest" }, sub: { pt: "janela expansiva", en: "expanding window" }, col: 2, row: 1, kind: "guard" },
-        { id: "models", label: { pt: "7 modelos", en: "7 models" }, sub: { pt: "h = 1, 3, 6", en: "h = 1, 3, 6" }, col: 3, row: 1, kind: "model" },
+        { id: "models", label: { pt: "6 modelos", en: "6 models" }, sub: { pt: "h = 1, 3, 6", en: "h = 1, 3, 6" }, col: 3, row: 1, kind: "model" },
         { id: "combo", label: { pt: "Combinação", en: "Combination" }, sub: { pt: "pesos ∝ 1/RMSE", en: "weights ∝ 1/RMSE" }, col: 4, row: 1, kind: "model" },
         { id: "dm", label: { pt: "Diebold-Mariano", en: "Diebold-Mariano" }, sub: { pt: "vs modelo ingênuo", en: "vs naive model" }, col: 4, row: 0, kind: "guard" },
         { id: "dash", label: { pt: "Dashboard", en: "Dashboard" }, sub: { pt: "Streamlit, 10 páginas", en: "Streamlit, 10 pages" }, col: 4, row: 2, kind: "client" },
@@ -1005,18 +1007,18 @@ export const cases: CaseStudy[] = [
         src: tSub,
         frame: "bare",
         alt: { pt: "Comparação do erro dos modelos por subperíodo, antes e depois da pandemia.", en: "Model error by sub-period, before and after the pandemic." },
-        caption: { pt: "Com o treino congelado em 2019, o LASSO erra 22% menos que o modelo ingênuo.", en: "With training frozen at 2019, LASSO errs 22% less than the naive model (chart in Portuguese)." },
+        caption: { pt: "Com o treino congelado em 2019, o LASSO erra 22% menos que o modelo ingênuo. O XGBoost, que aparece aqui, ficou fora da comparação final.", en: "With training frozen in 2019, LASSO errs 22% less than the naive model. XGBoost, shown here, was left out of the final comparison (chart in Portuguese)." },
       },
       {
         src: tSerie,
         frame: "bare",
-        alt: { pt: "Série do IPCA de automóveis novos com a previsão do modelo final.", en: "New-car CPI series with the final model's forecast." },
-        caption: { pt: "IPCA de automóveis novos e a previsão do modelo final.", en: "New-car CPI and the final model's forecast (chart in Portuguese)." },
+        alt: { pt: "Série do IPCA de automóveis novos com a previsão do SARIMAX ajustado, em três horizontes.", en: "New-car CPI series with the tuned SARIMAX forecast, at three horizons." },
+        caption: { pt: "IPCA de automóveis novos e a previsão do SARIMAX ajustado, que o gráfico chama de modelo final. Ele é um dos três modelos da combinação final.", en: "New-car CPI and the forecast from the tuned SARIMAX, which the chart calls the final model. It is one of the three models in the final combination (chart in Portuguese)." },
       },
     ],
     result: {
-      pt: "Todos os modelos reduziram o RMSE entre 10% e 19% em relação ao modelo ingênuo. A combinação ponderada ficou com RMSE médio de 0,8407 contra 1,0387 (−19,1%) e foi a única com significância estatística, a 10%, no horizonte de 6 meses (p = 0,073). Os sinais mais fortes vieram da inércia da própria série e dos preços de veículo próprio e de combustíveis.",
-      en: "Every model cut RMSE by 10% to 19% compared with the naive model. The weighted combination reached a mean RMSE of 0.8407 versus 1.0387 (−19.1%) and was the only one with statistical significance, at 10%, at the 6-month horizon (p = 0.073). The strongest signals came from the series' own inertia and from vehicle-ownership and fuel prices.",
+      pt: "Todos os modelos reduziram o RMSE em relação ao modelo ingênuo, de 10% a pouco mais de 19%. A combinação ponderada ficou com RMSE médio de 0,8407 contra 1,0387 (−19,1%) e foi a única com significância estatística, a 10%, no horizonte de 6 meses (p = 0,073). Os sinais mais fortes vieram da inércia da própria série e dos preços de veículo próprio e de combustíveis.",
+      en: "Every model cut RMSE compared with the naive model, by 10% to just over 19%. The weighted combination reached a mean RMSE of 0.8407 versus 1.0387 (−19.1%) and was the only one with statistical significance, at 10%, at the 6-month horizon (p = 0.073). The strongest signals came from the series' own inertia and from vehicle-ownership and fuel prices.",
     },
     next: {
       pt: "Os intervalos de 95% cobriram só de 77% a 80% dos casos. Antes de usar isso para tomar decisão, eu testaria intervalos conformais.",
@@ -1047,5 +1049,9 @@ export function localizeNumber(value: string, locale: "pt" | "en") {
     .replace(/(\d),(\d)/g, "$1.$2")
     .replace(/\u0000/g, ",")
     .replace(/1 dia/, "1 day")
-    .replace(/(\d) mil\b/, "$1k");
+    .replace(/(\d) mil\b/, "$1k")
+    // só data de verdade (dia 01 a 31, mês 01 a 12): "78/79" é uma contagem, não uma data
+    .replace(/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])$/, (_, d: string, m: string) => `${MONTHS_EN[Number(m) - 1]} ${Number(d)}`);
 }
+
+const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

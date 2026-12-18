@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Mona_Sans } from "next/font/google";
 import { lang } from "next/root-params";
 import { notFound } from "next/navigation";
-import { absolute, hasLocale, htmlLang, locales, ogLocale, SITE_URL } from "@/i18n/config";
+import { absolute, hasLocale, htmlLang, locales, ogLocale, SITE_URL, tr } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -84,7 +84,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <CommandMenu
             locale={l}
             t={t}
-            cases={cases.map((c) => ({ slug: c.slug, title: c.title[l], short: c.short, kind: c.kind[l], org: c.org }))}
+            cases={cases.map((c) => ({ slug: c.slug, title: c.title[l], short: tr(c.short, l), kind: c.kind[l], org: c.org }))}
           />
         </MotionProvider>
         <SmoothScroll />

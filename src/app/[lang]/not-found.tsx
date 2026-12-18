@@ -33,7 +33,8 @@ export default async function NotFound() {
             <a href={caseHref(l, c.slug)} className="nf-link" style={{ ["--tint" as string]: c.tint }}>
               <span aria-hidden="true" className="cf-dot" />
               {c.title[l]}
-              <span className="label">{c.org}</span>
+              {/* o Esquadro é a própria organização: no lugar de repetir o nome, "Minha empresa" */}
+              <span className="label">{c.org !== c.title[l] ? c.org : t.work.flagship}</span>
             </a>
           </li>
         ))}
