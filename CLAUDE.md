@@ -7,8 +7,12 @@ Leia também o `AGENTS.md`: este Next.js (16.5) muda APIs em relação ao que vo
 ## Stack
 
 - Next.js 16.5 (App Router, `cacheComponents`, `partialPrefetching`), React 19.3 (`ViewTransition`), TypeScript, Tailwind 4 (`@tailwindcss/turbopack`).
+- **shadcn/ui** (Radix + cmdk + `cva`): componentes em `src/components/ui/` (`button`, `dialog`, `command`), `cn()` em `src/lib/utils.ts`, `components.json` na raiz. Os tokens do shadcn (`--color-primary`, `--color-border`...) apontam para a paleta no `@theme inline` do `globals.css`. Para um componente novo: `npx shadcn@latest add <nome>` e conferir as cores.
+- **Motion** (`motion/react`): contagem dos números (`motion/count-up`), luz que segue o cursor nos cards (`motion/spotlight`), pílula deslizante do menu (`section-nav`) e do Ctrl K. `MotionConfig reducedMotion="user"` no layout.
+- **GSAP 3.13+** (ScrollTrigger, SplitText, `@gsap/react`), registrado uma vez em `src/components/motion/gsap.ts`: títulos que sobem linha a linha (`split-title`), "Sobre" que acende palavra por palavra (`scrub-words`), parallax dos prints (`parallax-media`), saída do hero (`hero-scroll`) e o diagrama de arquitetura preso na tela com os passos guiados pela rolagem (desktop).
+- **Lenis** (`motion/smooth-scroll`): rolagem suave no mesmo relógio do GSAP; desliga sozinho com movimento reduzido. Elementos com rolagem própria levam `data-lenis-prevent`.
+- **Three.js + React Three Fiber**: hero 3D em `src/components/field3d/` (`scene.tsx` com shaders próprios dos pontos, `field.tsx` carrega a cena com `next/dynamic` sem SSR). A câmera atravessa as nuvens ao rolar (`scroll-state.ts`).
 - Fontes via `next/font/google`: Mona Sans (eixo `wdth`) e Geist Mono.
-- Hero em WebGL2 próprio (`src/components/field/`), sem biblioteca 3D.
 - Imagens Open Graph geradas com `next/og` (`src/lib/og.tsx`).
 - Use **npm** (o pnpm está quebrado nesta máquina).
 
@@ -21,6 +25,7 @@ npm run cv:pdf       # regera public/caio-barreto-{curriculo,resume}.pdf (precis
 ```
 
 - Os testes ficam em `tests/` e sobem o `next start` sozinhos (porta 3100; reaproveitam um servidor já no ar). Localmente usam o Chrome instalado; no CI, o Chromium do Playwright.
+- O `test:e2e` roda `smoke` e `a11y` um depois do outro: os dois juntos num `playwright test` só deixavam um processo do Chrome preso 5 min no encerramento (os testes passavam, mas a suíte levava 7 a 11 min em vez de 1).
 - O CI (`.github/workflows/ci.yml`) roda `check`, `build` e `test:e2e` em todo push e PR. O Dependabot abre PRs semanais de dependências.
 
 ## Onde fica cada coisa
@@ -33,7 +38,7 @@ npm run cv:pdf       # regera public/caio-barreto-{curriculo,resume}.pdf (precis
 - `src/app/`: `sitemap.ts`, `robots.ts`, `llms.txt/route.ts`, `icon.svg`, `apple-icon.tsx`.
 - `src/lib/jsonld.tsx`: dados estruturados (ProfilePage na home e no CV, Article + BreadcrumbList nos cases).
 - `public/*.pdf`: currículo em PDF. **Depois de mexer em `cases.ts`, `profile.ts` ou no dicionário do CV, rode `npm run cv:pdf`** (o PDF não se atualiza sozinho).
-- `src/app/globals.css`: tokens e todo o estilo dos componentes.
+- `src/app/globals.css`: tokens e todo o estilo dos componentes. `BASE` fica em `@layer base` e as `PRIMITIVAS` (`.label`, `.display`...) em `@layer components`, para as classes do Tailwind no markup vencerem; o resto ainda é CSS sem camada (vence o Tailwind).
 
 ## Rotas e idiomas
 
@@ -68,7 +73,9 @@ npm run cv:pdf       # regera public/caio-barreto-{curriculo,resume}.pdf (precis
   - Vermelho nunca indica erro; foco é neutro (claro). O contato é o único bloco todo vermelho, com listras pretas.
 - Cada case tem uma cor (`tint` em `cases.ts`), usada no campo vetorial, nos números e nos detalhes. Os tons são separados por claridade e têm croma baixo, para não brigar com o vermelho nem confundir daltônicos.
 - Tipografia fluida (`--t-*` com `clamp`), Mona Sans larga nos títulos, Geist Mono nos rótulos.
-- Movimento: revelação por scroll em CSS (`animation-timeline`), View Transitions entre páginas, diagrama com autoplay, barra de leitura nos cases. Tudo respeita `prefers-reduced-motion`, e o hero tem botão de pausar (WCAG 2.2.2): movimento automático novo precisa de controle de pausa.
+- Movimento: revelação por scroll em CSS (`animation-timeline`), cenas GSAP ligadas à rolagem, Lenis, Motion nas interações, View Transitions entre páginas, barra de leitura nos cases. Tudo respeita `prefers-reduced-motion` (GSAP via `gsap.matchMedia`, Motion via `MotionConfig`, Lenis sozinho), e o hero tem botão de pausar (WCAG 2.2.2): movimento automático novo precisa de controle de pausa.
+- Cena GSAP nova: use `useGSAP` + `gsap.matchMedia()` com `MOTION_OK`/`DESKTOP` de `motion/gsap.ts`. Nunca anime para "invisível" algo que já está na tela no primeiro carregamento (pula na hidratação); o estado inicial deve ser o natural.
+- O texto quebrado pelo SplitText continua acessível (ele põe `aria-label` no elemento).
 - Evitar clichês de template: relógio ao vivo, ponto pulsando, cursor customizado, botão magnético, preloader, marquee de logos.
 - Acessibilidade: contraste AA, foco visível, skip-link, `alt` em toda imagem, região rolável com foco, axe sem violações.
 

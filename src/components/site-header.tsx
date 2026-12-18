@@ -5,6 +5,7 @@ import type { Dictionary } from "@/i18n/dictionary";
 import { LangSwitch } from "./lang-switch";
 import { CommandTrigger } from "./command-menu";
 import { HeaderShell } from "./header-shell";
+import { SectionNav } from "./section-nav";
 
 export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const home = href(locale, "/");
@@ -24,27 +25,17 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
           Caio Barreto
         </Link>
 
-        <nav aria-label={locale === "pt" ? "Principal" : "Main"} className="ml-auto hidden md:block">
-          <ul className="flex items-center gap-1 text-sm text-fg-2">
-            {(
-              [
-                ["work", t.nav.work],
-                ["about", t.nav.about],
-                ["education", t.nav.education],
-                ["contact", t.nav.contact],
-              ] as const
-            ).map(([id, label]) => (
-              <li key={id}>
-                <a
-                  href={anchor(id)}
-                  className="rounded-full px-3 py-1.5 transition-colors duration-200 hover:bg-bg-2 hover:text-fg"
-                >
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <SectionNav
+          label={locale === "pt" ? "Principal" : "Main"}
+          // "Mais projetos" fica entre Trabalho e Sobre: conta como Trabalho
+          also={{ more: "work" }}
+          items={[
+            { id: "work", label: t.nav.work, href: anchor("work") },
+            { id: "about", label: t.nav.about, href: anchor("about") },
+            { id: "education", label: t.nav.education, href: anchor("education") },
+            { id: "contact", label: t.nav.contact, href: anchor("contact") },
+          ]}
+        />
 
         <div className="ml-auto flex items-center gap-2 md:ml-2">
           <span className="label hidden pr-2 sm:inline">

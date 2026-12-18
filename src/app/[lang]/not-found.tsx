@@ -3,6 +3,7 @@ import { lang } from "next/root-params";
 import { caseHref, defaultLocale, hasLocale, href } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { cases } from "@/content/cases";
+import { Button } from "@/components/ui/button";
 
 /**
  * 404 dentro de um idioma (ex.: slug de case que não existe).
@@ -37,9 +38,9 @@ export default async function NotFound() {
           </li>
         ))}
       </ul>
-      <a href={href(l, "/")} className="btn-signal nf-cta">
-        {t.notFound.cta}
-      </a>
+      <Button asChild size="lg" className="nf-cta">
+        <a href={href(l, "/")}>{t.notFound.cta}</a>
+      </Button>
     </main>
   );
 }

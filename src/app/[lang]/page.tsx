@@ -9,13 +9,17 @@ import { cases } from "@/content/cases";
 import { bio, education, experience, sideProjects, stackGroups, superstarExtra } from "@/content/profile";
 import { site } from "@/lib/site";
 import { FieldFocusProvider } from "@/components/field/focus";
-import { VectorField, type VectorFieldCluster } from "@/components/field/vector-field";
+import { Field3D, type FieldCluster } from "@/components/field3d/field";
 import { MotionToggle } from "@/components/field/motion-toggle";
 import { HeroIndex } from "@/components/home/hero-index";
 import { CaseFeature } from "@/components/home/case-feature";
 import { CopyEmail } from "@/components/copy-email";
 import { Frame } from "@/components/frame";
 import { JsonLd, profilePage } from "@/lib/jsonld";
+import { SplitTitle } from "@/components/motion/split-title";
+import { ScrubWords } from "@/components/motion/scrub-words";
+import { HeroScroll } from "@/components/motion/hero-scroll";
+import { Button } from "@/components/ui/button";
 
 /** Posição de cada projeto no campo vetorial (espaço do mundo ~[-1.4, 1.4]). */
 const FIELD: Record<string, { center: [number, number, number]; spread: number; count: number }> = {
@@ -41,13 +45,13 @@ const SIDE_TINT: Record<string, string> = {
 
 function SectionHead({ n, label, title, id }: { n: string; label: string; title: string; id: string }) {
   return (
-    <header className="section-head" data-reveal>
-      <p className="label">
+    <header className="section-head">
+      <p className="label" data-reveal>
         <span className="text-signal">{n}</span> · {label}
       </p>
-      <h2 id={id} className="h-section">
+      <SplitTitle id={id} className="h-section">
         {title}
-      </h2>
+      </SplitTitle>
     </header>
   );
 }
@@ -57,7 +61,7 @@ export default async function Home() {
   if (!hasLocale(l)) notFound();
   const t = getDictionary(l);
 
-  const clusters: VectorFieldCluster[] = [
+  const clusters: FieldCluster[] = [
     ...cases.map((c) => ({
       id: c.slug,
       label: c.short,
@@ -103,12 +107,12 @@ function Hero({
 }: {
   locale: Locale;
   t: Dictionary;
-  clusters: VectorFieldCluster[];
+  clusters: FieldCluster[];
   colors: string[];
 }) {
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <VectorField
+      <Field3D
         clusters={clusters}
         colors={colors}
         accent="#f77367"
@@ -116,6 +120,7 @@ function Hero({
         scopeLabel={t.hero.scope}
       />
       <div className="hero-veil" aria-hidden="true" />
+      <HeroScroll />
 
       <div className="hero-inner container-x">
         <div className="hero-top">
@@ -134,7 +139,12 @@ function Hero({
 
         <div className="hero-bottom">
           <h1 id="hero-title" className="display hero-name">
-            <span>Caio</span> <span>Barreto</span>
+            <span className="hero-line">
+              <span>Caio</span>
+            </span>{" "}
+            <span className="hero-line">
+              <span>Barreto</span>
+            </span>
           </h1>
           <div className="hero-side">
             <p className="hero-lede">{t.hero.lede}</p>
@@ -272,13 +282,13 @@ function More({ locale, t }: { locale: Locale; t: Dictionary }) {
 function About({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <section id="about" className="section container-x" aria-labelledby="about-title">
-      <header className="section-head" data-reveal>
+      <header className="section-head">
         <p className="label">
           <span className="text-signal">03</span> · {t.about.label}
         </p>
-        <h2 id="about-title" className="about-lede">
+        <ScrubWords as="h2" id="about-title" className="about-lede">
           {bio.lede[locale]}
-        </h2>
+        </ScrubWords>
       </header>
 
       <div className="about-grid">
@@ -457,7 +467,8 @@ function Contact({ locale, t }: { locale: Locale; t: Dictionary }) {
         <p className="contact-sub">{t.contact.sub}</p>
         <div className="contact-actions">
           <CopyEmail email={site.email} copyLabel={t.contact.copy} copiedLabel={t.contact.copied} />
-          <a href={`mailto:${site.email}`} className="btn-signal">
+          <Button asChild variant="inverse" size="lg">
+            <a href={`mailto:${site.email}`}>
             {t.contact.write}
             <svg
               viewBox="0 0 16 16"
@@ -471,6 +482,7 @@ function Contact({ locale, t }: { locale: Locale; t: Dictionary }) {
               <path d="M4 12L12 4M6 4h6v6" />
             </svg>
           </a>
+          </Button>
         </div>
         <p className="contact-else">
           <span className="label">{t.contact.elsewhere}</span>

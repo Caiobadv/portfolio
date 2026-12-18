@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import type { Locale } from "@/i18n/config";
 import { caseHref, href } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -50,6 +53,8 @@ type Item = {
   group: string;
   label: string;
   hint?: string;
+  /** termos extras que a busca enxerga mas não aparecem (tipo do projeto, empresa) */
+  terms?: string;
   run: () => void;
 };
 
@@ -67,16 +72,18 @@ function subsequence(q: string, t: string) {
   return true;
 }
 const words = (t: string) => t.split(/[\s·/()-]+/);
-function score(query: string, item: Item) {
+/** Pontuação de 0 a 1 no formato do filtro do cmdk. keywords = [rótulo, dica, grupo, termos]. */
+function score(query: string, label: string, rest: string) {
   const q = norm(query.trim());
   if (!q) return 1;
-  const label = norm(item.label);
-  const rest = norm(`${item.hint ?? ""} ${item.group}`);
-  if (label.startsWith(q)) return 100;
-  if (words(label).some((w) => w.startsWith(q))) return 80;
-  if (label.includes(q)) return 60;
-  if (words(rest).some((w) => w.startsWith(q))) return 40;
-  if (q.length > 2 && subsequence(q, label)) return 20;
+  const l = norm(label);
+  const r = norm(rest);
+  if (l.startsWith(q)) return 1;
+  if (words(l).some((w) => w.startsWith(q))) return 0.8;
+  // trecho no meio da palavra só a partir de 3 letras ("ia" não acha "copIAr")
+  if (q.length >= 3 && l.includes(q)) return 0.6;
+  if (words(r).some((w) => w.startsWith(q))) return 0.4;
+  if (q.length >= 3 && subsequence(q, l)) return 0.2;
   return 0;
 }
 
@@ -87,14 +94,12 @@ export function CommandMenu({
 }: {
   locale: Locale;
   t: Dictionary;
-  cases: { slug: string; title: string; short: string }[];
+  cases: { slug: string; title: string; short: string; kind: string; org: string }[];
 }) {
   const [open, setOpen] = useState(false);
-  const [q, setQ] = useState("");
-  const [active, setActive] = useState(0);
+  const [selected, setSelected] = useState("");
   const [toast, setToast] = useState<string | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname() || "/";
 
@@ -113,14 +118,15 @@ export function CommandMenu({
       { id: "home", group: t.cmd.groups.pages, label: t.nav.home, run: () => go(home) },
       { id: "work", group: t.cmd.groups.pages, label: t.nav.work, run: () => go(anchor("work")) },
       { id: "about", group: t.cmd.groups.pages, label: t.nav.about, run: () => go(anchor("about")) },
-      { id: "education", group: t.cmd.groups.pages, label: t.nav.education, run: () => go(anchor("education")) },
-      { id: "contact", group: t.cmd.groups.pages, label: t.nav.contact, run: () => go(anchor("contact")) },
-      { id: "cv", group: t.cmd.groups.pages, label: t.nav.cv, hint: "CV", run: () => go(href(locale, "/cv")) },
+      { id: "education", group: t.cmd.groups.pages, label: t.nav.education, terms: "CESAR", run: () => go(anchor("education")) },
+      { id: "contact", group: t.cmd.groups.pages, label: t.nav.contact, terms: "email e-mail", run: () => go(anchor("contact")) },
+      { id: "cv", group: t.cmd.groups.pages, label: t.nav.cv, hint: "CV", terms: "pdf resume", run: () => go(href(locale, "/cv")) },
       ...cases.map((c) => ({
         id: `case-${c.slug}`,
         group: t.cmd.groups.cases,
         label: c.title,
-        hint: c.short,
+        hint: c.kind,
+        terms: `${c.short} ${c.org}`,
         run: () => go(caseHref(locale, c.slug)),
       })),
       {
@@ -130,6 +136,7 @@ export function CommandMenu({
         hint: site.email,
         run: () => {
           navigator.clipboard?.writeText(site.email);
+          setOpen(false);
           setToast(t.contact.copied);
           window.setTimeout(() => setToast(null), 1600);
         },
@@ -138,6 +145,7 @@ export function CommandMenu({
         id: "lang",
         group: t.cmd.groups.actions,
         label: t.cmd.switchLang,
+        terms: "idioma language english portugues",
         run: () => go(otherLocalePath(pathname, locale)),
       },
       {
@@ -156,23 +164,15 @@ export function CommandMenu({
     ];
   }, [cases, go, locale, pathname, t]);
 
-  const filtered = useMemo(() => {
-    if (!q.trim()) return items;
-    // grupos na ordem do melhor resultado de cada um; dentro do grupo, por pontuação
-    const groupIndex = new Map<string, number>();
-    items.forEach((it, i) => groupIndex.set(it.group, groupIndex.get(it.group) ?? i));
-    const scored = items.map((it, i) => ({ it, i, s: score(q, it) })).filter((x) => x.s > 0);
-    const best = new Map<string, number>();
-    for (const x of scored) best.set(x.it.group, Math.max(best.get(x.it.group) ?? 0, x.s));
-    scored.sort(
-      (a, b) =>
-        best.get(b.it.group)! - best.get(a.it.group)! ||
-        groupIndex.get(a.it.group)! - groupIndex.get(b.it.group)! ||
-        b.s - a.s ||
-        a.i - b.i,
-    );
-    return scored.map((x) => x.it);
-  }, [items, q]);
+  const groups = useMemo(() => {
+    const out: { name: string; items: Item[] }[] = [];
+    for (const it of items) {
+      const g = out.find((x) => x.name === it.group);
+      if (g) g.items.push(it);
+      else out.push({ name: it.group, items: [it] });
+    }
+    return out;
+  }, [items]);
 
   // abrir: ⌘K / Ctrl+K / "/" / evento do botão
   useEffect(() => {
@@ -182,7 +182,7 @@ export function CommandMenu({
         setOpen((o) => !o);
       } else if (e.key === "/" && !open) {
         const el = document.activeElement;
-        if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return;
+        if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || (el as HTMLElement).isContentEditable)) return;
         e.preventDefault();
         setOpen(true);
       }
@@ -196,95 +196,70 @@ export function CommandMenu({
     };
   }, [open]);
 
-  useEffect(() => {
-    const d = dialog.current;
-    if (!d) return;
-    if (open && !d.open) {
-      d.showModal();
-      setQ("");
-      setActive(0);
-      requestAnimationFrame(() => input.current?.focus());
-    } else if (!open && d.open) {
-      d.close();
-    }
-  }, [open]);
-
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActive((a) => Math.min(filtered.length - 1, a + 1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActive((a) => Math.max(0, a - 1));
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      filtered[active]?.run();
-    }
-  };
-
-  let lastGroup = "";
-
   return (
     <>
-      <dialog
-        ref={dialog}
-        onClose={() => setOpen(false)}
-        onClick={(e) => {
-          if (e.target === dialog.current) setOpen(false);
-        }}
-        aria-label={t.nav.command}
-        className="cmdk"
-      >
-        <div className="cmdk-panel" onKeyDown={onKeyDown}>
-          <div className="flex items-center gap-3 border-b border-line px-4">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-signal" />
-            <input
-              ref={input}
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                setActive(0);
-              }}
-              placeholder={t.cmd.placeholder}
-              className="h-14 w-full bg-transparent text-[1.0625rem] text-fg outline-none placeholder:text-fg-3"
-              role="combobox"
-              aria-expanded="true"
-              aria-controls="cmdk-list"
-              aria-activedescendant={filtered[active] ? `cmdk-${filtered[active].id}` : undefined}
-              autoComplete="off"
-              spellCheck={false}
-            />
-            <kbd className="label rounded border border-line-2 px-1.5 py-0.5">esc</kbd>
-          </div>
-          <ul id="cmdk-list" role="listbox" className="max-h-[min(60vh,26rem)] overflow-y-auto p-2">
-            {filtered.length === 0 && <li className="px-3 py-6 text-center text-sm text-fg-3">{t.cmd.empty}</li>}
-            {filtered.map((item, i) => {
-              const header = item.group !== lastGroup ? item.group : null;
-              lastGroup = item.group;
-              return (
-                <li key={item.id} role="presentation">
-                  {header && <div className="label px-3 pb-1.5 pt-3">{header}</div>}
-                  <div
-                    id={`cmdk-${item.id}`}
-                    role="option"
-                    aria-selected={i === active}
-                    onMouseMove={() => setActive(i)}
-                    onClick={() => item.run()}
-                    className="flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-[0.9375rem] text-fg-2 aria-selected:bg-bg-3 aria-selected:text-fg"
-                  >
-                    <span>{item.label}</span>
-                    {item.hint && <span className="label truncate">{item.hint}</span>}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </dialog>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          ref={content}
+          className="cmdk-panel inset-x-0 top-[12vh] mx-auto w-[min(36rem,calc(100vw-2rem))]"
+          onOpenAutoFocus={(e) => {
+            // no toque, focar a busca abriria o teclado e cobriria a lista: foca o painel
+            if (window.matchMedia("(pointer: coarse)").matches) {
+              e.preventDefault();
+              content.current?.focus();
+            }
+          }}
+        >
+          <DialogTitle className="sr-only">{t.nav.command}</DialogTitle>
+          <DialogDescription className="sr-only">{t.cmd.placeholder}</DialogDescription>
+          <Command
+            label={t.nav.command}
+            value={selected}
+            onValueChange={setSelected}
+            filter={(_value, search, keywords = []) =>
+              score(search, keywords[0] ?? "", keywords.slice(1).join(" "))
+            }
+            loop
+          >
+            <div className="flex items-center gap-3 border-b border-line px-4">
+              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-signal" />
+              <CommandInput placeholder={t.cmd.placeholder} autoComplete="off" spellCheck={false} />
+              <kbd className="label hide-coarse rounded border border-line-2 px-1.5 py-0.5">esc</kbd>
+              <DialogClose className="label show-coarse -mr-2 rounded-full px-3 py-2 text-fg-2">{t.nav.close}</DialogClose>
+            </div>
+            <CommandList>
+              <CommandEmpty>{t.cmd.empty}</CommandEmpty>
+              {groups.map((g) => (
+                <CommandGroup key={g.name} heading={g.name}>
+                  {g.items.map((item) => (
+                    <CommandItem
+                      key={item.id}
+                      value={item.id}
+                      keywords={[item.label, item.hint ?? "", item.group, item.terms ?? ""]}
+                      onSelect={() => item.run()}
+                    >
+                      {selected === item.id ? (
+                        // destaque que desliza entre os itens (Motion, layout compartilhado)
+                        <motion.span
+                          layoutId="cmdk-highlight"
+                          className="absolute inset-0 -z-10 rounded-lg bg-bg-3"
+                          transition={{ type: "spring", stiffness: 600, damping: 44 }}
+                        />
+                      ) : null}
+                      <span>{item.label}</span>
+                      {item.hint && <span className="label truncate">{item.hint}</span>}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              ))}
+            </CommandList>
+          </Command>
+        </DialogContent>
+      </Dialog>
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg transition-all duration-300 data-[on=false]:translate-y-4 data-[on=false]:opacity-0"
+        className="pointer-events-none fixed bottom-6 left-1/2 z-[90] -translate-x-1/2 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg transition-all duration-300 data-[on=false]:translate-y-4 data-[on=false]:opacity-0"
         data-on={Boolean(toast)}
       >
         {toast}

@@ -1,9 +1,11 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 export function PrintButton({ label }: { label: string }) {
   return (
-    <button type="button" className="btn-ghost" onClick={() => window.print()}>
+    <Button variant="outline" onClick={() => window.print()}>
       {label}
-    </button>
+    </Button>
   );
 }

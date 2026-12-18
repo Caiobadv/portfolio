@@ -92,9 +92,9 @@ export const cases: CaseStudy[] = [
     ],
     tint: "#f46f64",
     highlights: [
-      { value: "9", label: { pt: "dias entre o primeiro commit e o primeiro cliente pagante", en: "days between the first commit and the first paying customer" }, source: "git log --reverse (690db4e, 07/07/2026); empresa do cliente criada em 16/07/2026" },
+      { value: "9", label: { pt: "dias entre o primeiro commit e o primeiro cliente pagante", en: "days between the first commit and the first paying customer" }, source: "histórico de commits do Esquadro (primeiro commit em 07/07/2026) e cadastro da empresa cliente (16/07/2026)" },
       { value: "4", label: { pt: "setores com módulo próprio: indústria, hotel, aeroporto e condomínio", en: "sectors with their own module: industry, hotels, airports and residential buildings" }, source: "migrations 0020 (hotelaria), 0021-0027 (PCM aeroporto), 0029-0035 (condomínios)" },
-      { value: "78/79", label: { pt: "tabelas isoladas por Row Level Security no Postgres", en: "tables isolated by Row Level Security in Postgres" }, source: "backend/app/models.py TenantScoped; 0001_initial.py" },
+      { value: "78/79", label: { pt: "tabelas isoladas por Row Level Security no Postgres", en: "tables isolated by Row Level Security in Postgres" }, source: "código do Esquadro: modelos com escopo de cliente e migração inicial do banco" },
     ],
     summary: {
       pt: "Muita empresa ainda controla manutenção em planilha, WhatsApp e papel, e os sistemas grandes são caros e demoram para implantar. O Esquadro cobre o dia a dia. Qualquer pessoa abre um chamado lendo o QR code do equipamento, sem precisar de conta. As preventivas viram ordens de serviço sozinhas, o técnico trabalha no celular mesmo sem sinal e o gestor vê custo, prazo e tempo de reparo de cada máquina. O núcleo é o mesmo para todos os clientes, e cada setor ganha um módulo por cima. Na indústria, isso quer dizer estoque e compras. No hotel, mapa dos quartos, bloqueio de venda e a ocupação lida do PMS do próprio hotel. Quando aparece um cliente com outra necessidade, a gente monta o módulo dele.",
@@ -237,12 +237,12 @@ export const cases: CaseStudy[] = [
       en: "Still to do: publish the app on the Play Store and take the airport and residential-building modules to real customers.",
     },
     metrics: [
-      { value: "172", label: { pt: "commits entre julho e dezembro de 2026", en: "commits between July and December 2026" }, source: "git log --all --oneline | wc -l (repositório do Esquadro)" },
+      { value: "172", label: { pt: "commits entre julho e dezembro de 2026", en: "commits between July and December 2026" }, source: "contagem de commits no histórico do Esquadro" },
       { value: "46", label: { pt: "módulos de API", en: "API modules" }, source: "backend/app/routers (sem __init__)" },
-      { value: "3/19 → 19/19", label: { pt: "tarefas certas: modelo antigo vs o escolhido", en: "tasks passed: old model vs the one chosen" }, source: "backend/app/config.py L67-73" },
+      { value: "3/19 → 19/19", label: { pt: "tarefas certas: modelo antigo vs o escolhido", en: "tasks passed: old model vs the one chosen" }, source: "comparação de modelos registrada na configuração do assistente do Esquadro" },
     ],
     sources: [
-      "github.com/Caiobadv/esquadro (privado)",
+      "código do Esquadro (repositório privado)",
       "anotações do projeto: módulo de hotelaria (14/10/2026), leitura de ocupação do PMS do hotel (08/12/2026), ponte com a Kinid (28/11/2026)",
     ],
   },
@@ -404,7 +404,7 @@ export const cases: CaseStudy[] = [
     ],
     result: {
       pt: "Entre 22/09 e 02/10 saíram mais de 30 blocos de trabalho e 183 commits no PMS, com cerca de 10 mil testes rodando a cada deploy. Em outubro vieram a manutenção completa, os painéis com oito relatórios e a receita do proprietário. Revisei as 81 telas uma a uma e corrigi o que apareceu. O channel manager passou nos testes do ambiente de homologação da Channex e fica desligado em produção até a chave ser ligada.",
-      en: "Between Sep 22 and Oct 2 I shipped more than 30 blocks of work and 183 commits to the PMS, with about 10 thousand tests running on every deploy. October brought the full maintenance suite, dashboards with eight reports and owner revenue. I reviewed all 81 screens one by one and fixed what came up. The channel manager passed its tests on the Channex staging environment and stays off in production until the key is switched on.",
+      en: "Between Sep 22 and Oct 2, more than 30 blocks of work and 183 commits went out to the PMS, with about 10 thousand tests running on every deploy. October brought the full maintenance suite, dashboards with eight reports and owner revenue. I reviewed all 81 screens one by one and fixed what came up. The channel manager passed its tests on the Channex staging environment and stays off in production until the key is switched on.",
     },
     next: {
       pt: "Ainda não tenho números de operação real para mostrar. O channel manager só liga em produção depois da certificação da Channex.",
@@ -417,7 +417,7 @@ export const cases: CaseStudy[] = [
     ],
     sources: [
       "documento interno da Kinid: regras do backend (channel manager do PMS; qualidade)",
-      "git log origin/main -- 'app/**/*halugo*' (por autor e mês)",
+      "histórico de commits do backend da Kinid nos arquivos do PMS, por autor e mês",
       "documento interno da Kinid: relatório de execução de 02/10/2026",
     ],
   },
@@ -462,7 +462,7 @@ export const cases: CaseStudy[] = [
     highlights: [
       { value: "1.001/1.263", label: { pt: "itens iguais ou melhores que a ferramenta anterior", en: "items equal or better than the previous tool" }, source: "documento interno da Kinid: revisão de paridade de 06/12/2026" },
       { value: "40", label: { pt: "conversas de teste rodam a cada mudança", en: "test conversations run on every change" }, source: "documento interno da Kinid: publicação de 15/12/2026" },
-      { value: "1.796", label: { pt: "commits meus no backend da Kinid (69% do total)", en: "commits of mine in the Kinid backend, 69% of the total" }, source: "git shortlog no repositório do backend da Kinid" },
+      { value: "1.796", label: { pt: "commits meus no backend da Kinid (69% do total)", en: "commits of mine in the Kinid backend, 69% of the total" }, source: "histórico de commits do backend da Kinid, por autor" },
     ],
     summary: {
       pt: "A rede de 7 hotéis do grupo pagava uma ferramenta de mercado para ter chat com IA e uma central de WhatsApp. Em outubro de 2026 recebi uma lista de 32 requisitos e construí uma versão nossa, ligada ao PMS. A assistente responde no site e no WhatsApp oficial do hotel, consulta preço e disponibilidade, abre a pré-reserva e manda o link de pagamento, que cai na conta do próprio hotel. A equipe acompanha as conversas num monitor ao vivo e pode assumir qualquer uma delas.",
@@ -584,7 +584,7 @@ export const cases: CaseStudy[] = [
       en: "The features that depend on Meta approval (Instagram, Messenger and ad attribution) are built but switched off until approval. I don't have real booking numbers to show yet.",
     },
     metrics: [
-      { value: "399", label: { pt: "rotas de API no módulo", en: "API routes in the module" }, source: "git grep halugo_atendimento* route decorators" },
+      { value: "399", label: { pt: "rotas de API no módulo", en: "API routes in the module" }, source: "contagem das rotas de API no código do módulo de atendimento" },
       { value: "118", label: { pt: "módulos no núcleo, sem dependência entre eles", en: "core modules, with no dependencies between them" }, source: "documento interno da Kinid: arquitetura do atendimento; código do serviço de atendimento" },
       { value: "7", label: { pt: "hotéis na rede que pediu o produto", en: "hotels in the network that asked for it" }, source: "documento interno da Kinid: plano de 16/11/2026" },
     ],
@@ -756,13 +756,13 @@ export const cases: CaseStudy[] = [
       en: "At the end of September I moved to the Halugo PMS, and the other engineer carried on with Vitrine.",
     },
     metrics: [
-      { value: "432", label: { pt: "rotas de API do Vitrine", en: "Vitrine API routes" }, source: "git grep vitrine* route decorators (origin/main)" },
-      { value: "204", label: { pt: "commits meus nos arquivos do Vitrine no backend (o outro engenheiro: 171)", en: "commits of mine to Vitrine's backend files (the other engineer: 171)" }, source: "git log origin/main --format=%an -- vitrine files" },
+      { value: "432", label: { pt: "rotas de API do Vitrine", en: "Vitrine API routes" }, source: "contagem das rotas de API no código do Vitrine" },
+      { value: "204", label: { pt: "commits meus nos arquivos do Vitrine no backend (o outro engenheiro: 171)", en: "commits of mine to Vitrine's backend files (the other engineer: 171)" }, source: "histórico de commits dos arquivos do Vitrine, por autor" },
       { value: "15/09", label: { pt: "aprovação do app na revisão da Meta (2026)", en: "app approved in Meta's review (2026)" }, source: "documento interno da Kinid: relatório pós-verificação da Meta (15/12/2026), que registra a aprovação de 15/09/2026" },
     ],
     sources: [
       "documento interno da Kinid: levantamento de valor do Vitrine de 16/09/2026",
-      "git log nos repositórios da Kinid, por autor",
+      "histórico de commits da Kinid, por autor",
     ],
   },
 
@@ -792,9 +792,9 @@ export const cases: CaseStudy[] = [
     stack: ["FastAPI", "OpenAI Responses API", "file_search", "Whisper", "Firebase RTDB", "AWS EB + ALB + ASG"],
     tint: "#88cada",
     highlights: [
-      { value: "~20", label: { pt: "hotéis configurados, cada um com a própria base de conhecimento", en: "hotels configured, each with its own knowledge base" }, source: "rate_limit.py; chat.py (hotéis cadastrados)" },
-      { value: "1 dia", label: { pt: "para migrar da Assistants para a Responses API", en: "to migrate from the Assistants to the Responses API" }, source: "chat.py L78-83; anotações do projeto CloudIn 2026-09-23/24" },
-      { value: "3", label: { pt: "camadas de limite de gasto: por IP, por hotel e global", en: "spending limit layers: per IP, per hotel and global" }, source: "config.py L54-152; chat.py L1039-1330" },
+      { value: "~20", label: { pt: "hotéis configurados, cada um com a própria base de conhecimento", en: "hotels configured, each with its own knowledge base" }, source: "código da IA do CloudIn: hotéis cadastrados" },
+      { value: "1 dia", label: { pt: "para migrar da Assistants para a Responses API", en: "to migrate from the Assistants to the Responses API" }, source: "código da IA do CloudIn e anotações do projeto de 23 e 24/09/2026" },
+      { value: "3", label: { pt: "camadas de limite de gasto: por IP, por hotel e global", en: "spending limit layers: per IP, per hotel and global" }, source: "código da IA do CloudIn: limites de gasto" },
     ],
     summary: {
       pt: "O hóspede lê o QR code do quarto e pergunta por texto ou áudio: horário do café, cardápio, tábua de maré, telefone da recepção. A assistente responde em português, inglês ou espanhol com o conteúdo daquele hotel e também liga o ar, ajusta a temperatura e acende as luzes. Escrevi o backend inteiro em FastAPI, a ingestão do conteúdo de cada hotel, os limites de gasto e os runbooks de operação na AWS.",
@@ -884,8 +884,8 @@ export const cases: CaseStudy[] = [
       en: "The isolation and prompt-injection tests are still skeletons marked as skipped. It's the first thing I would do today.",
     },
     metrics: [
-      { value: "48", label: { pt: "rotas na API", en: "API routes" }, source: "grep route decorators app/" },
-      { value: "3", label: { pt: "idiomas, por texto e por voz", en: "languages, by text and by voice" }, source: "chat.py; /v1/audio-chat" },
+      { value: "48", label: { pt: "rotas na API", en: "API routes" }, source: "contagem das rotas de API no código da IA do CloudIn" },
+      { value: "3", label: { pt: "idiomas, por texto e por voz", en: "languages, by text and by voice" }, source: "código da IA do CloudIn: chat por texto e por áudio" },
       { value: "34", label: { pt: "versões publicadas entre março e maio de 2026", en: "releases shipped between March and May 2026" }, source: "pacotes de deploy v2 a v36 (v19 ausente)" },
     ],
     sources: ["runbook interno do CloudIn (diagnóstico de 503)"],
@@ -921,7 +921,7 @@ export const cases: CaseStudy[] = [
     tint: "#b4a7df",
     highlights: [
       { value: "−19,1%", label: { pt: "de erro (RMSE) em relação ao modelo ingênuo", en: "error (RMSE) compared with the naive model" }, source: "resultados_modelagem/34_tabela_final_comparativa.csv (0,8407 vs 1,0387)" },
-      { value: "132", label: { pt: "meses de dados de 5 fontes oficiais", en: "months of data from 5 official sources" }, source: "documentacao/README.md L81-92" },
+      { value: "132", label: { pt: "meses de dados de 5 fontes oficiais", en: "months of data from 5 official sources" }, source: "documentação do TCC: seção de dados" },
       { value: "3", label: { pt: "vazamentos de dados achados e corrigidos na auditoria", en: "data leaks found and fixed in the audit" }, source: "notas do repositório do TCC; apresentação da defesa, slide 7" },
     ],
     summary: {
@@ -1011,7 +1011,7 @@ export const cases: CaseStudy[] = [
         src: tSerie,
         frame: "bare",
         alt: { pt: "Série do IPCA de automóveis novos com a previsão do modelo final.", en: "New-car CPI series with the final model's forecast." },
-        caption: { pt: "IPCA de automóveis novos e a previsão do modelo final (gráfico do TCC, em português).", en: "New-car CPI and the final model's forecast (chart in Portuguese)." },
+        caption: { pt: "IPCA de automóveis novos e a previsão do modelo final.", en: "New-car CPI and the final model's forecast (chart in Portuguese)." },
       },
     ],
     result: {

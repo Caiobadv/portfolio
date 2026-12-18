@@ -7,6 +7,8 @@ import { getDictionary } from "@/i18n/dictionary";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CommandMenu } from "@/components/command-menu";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import { cases } from "@/content/cases";
 import { site } from "@/lib/site";
 import "../globals.css";
@@ -75,14 +77,17 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <a href="#conteudo" className="skip-link">
           {t.skip}
         </a>
-        <SiteHeader locale={l} t={t} />
-        <div id="conteudo">{children}</div>
-        <SiteFooter locale={l} t={t} />
-        <CommandMenu
-          locale={l}
-          t={t}
-          cases={cases.map((c) => ({ slug: c.slug, title: c.title[l], short: c.short }))}
-        />
+        <MotionProvider>
+          <SiteHeader locale={l} t={t} />
+          <div id="conteudo">{children}</div>
+          <SiteFooter locale={l} t={t} />
+          <CommandMenu
+            locale={l}
+            t={t}
+            cases={cases.map((c) => ({ slug: c.slug, title: c.title[l], short: c.short, kind: c.kind[l], org: c.org }))}
+          />
+        </MotionProvider>
+        <SmoothScroll />
       </body>
     </html>
   );

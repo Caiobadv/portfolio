@@ -9,9 +9,13 @@ import { cases, getCase, localizeNumber } from "@/content/cases";
 import type { Shot } from "@/content/types";
 import { Frame } from "@/components/frame";
 import { Zoomable } from "@/components/zoomable";
+import { ParallaxMedia } from "@/components/motion/parallax-media";
+import { CountUp } from "@/components/motion/count-up";
 import { ArchitectureDiagram } from "@/components/architecture";
 import { caseStudy, JsonLd } from "@/lib/jsonld";
 import { site } from "@/lib/site";
+import { SITE_URL } from "@/i18n/config";
+import { Button } from "@/components/ui/button";
 
 /**
  * A página inteira depende do slug (não há casca compartilhada que valha a pena),
@@ -158,6 +162,9 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
             {c.title[l]}
           </h1>
           <p className="case-tagline">{c.tagline[l]}</p>
+          <p className="case-print-by">
+            {site.name} · {SITE_URL.replace("https://", "")}
+          </p>
 
           <dl className="case-meta">
             <div>
@@ -202,9 +209,11 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
         {c.cover ? (
           <div className="container-x case-cover">
             <ViewTransition name={`cover-${c.slug}`} share="morph" default="none">
-              <div>
-                <Frame shot={c.cover} locale={l} sizes="(min-width: 1440px) 1360px, 100vw" priority />
-              </div>
+              <ParallaxMedia variant="zoom">
+                <Zoomable shot={c.cover} locale={l} label={t.case.zoom} closeLabel={t.nav.close}>
+                  <Frame shot={c.cover} locale={l} sizes="(min-width: 1440px) 1360px, 100vw" priority />
+                </Zoomable>
+              </ParallaxMedia>
             </ViewTransition>
           </div>
         ) : null}
@@ -213,7 +222,9 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
           <dl className="case-highlights">
             {c.highlights.map((h) => (
               <div key={h.label.pt}>
-                <dt>{localizeNumber(h.value, l)}</dt>
+                <dt>
+                  <CountUp value={localizeNumber(h.value, l)} locale={l} />
+                </dt>
                 <dd>{h.label[l]}</dd>
               </div>
             ))}
@@ -261,7 +272,9 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
               <dl className="case-metrics">
                 {c.metrics.map((m) => (
                   <div key={m.label.pt}>
-                    <dt>{localizeNumber(m.value, l)}</dt>
+                    <dt>
+                      <CountUp value={localizeNumber(m.value, l)} locale={l} />
+                    </dt>
                     <dd>{m.label[l]}</dd>
                   </div>
                 ))}
@@ -282,12 +295,14 @@ export default async function CasePage({ params }: PageProps<"/[lang]/work/[slug
             {c.slug === "esquadro" ? t.case.talkEsquadro : t.case.talk}
           </p>
           <div className="case-contact-actions">
-            <a href={`mailto:${site.email}`} className="btn-signal">
-              {t.contact.write}
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <path d="M4 12L12 4M6 4h6v6" />
-              </svg>
-            </a>
+            <Button asChild size="lg">
+              <a href={`mailto:${site.email}`}>
+                {t.contact.write}
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <path d="M4 12L12 4M6 4h6v6" />
+                </svg>
+              </a>
+            </Button>
             <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="link-u">
               LinkedIn ↗
             </a>

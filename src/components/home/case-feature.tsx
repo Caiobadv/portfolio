@@ -7,6 +7,9 @@ import { caseHref, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { Frame } from "@/components/frame";
 import { ArchitectureDiagram } from "@/components/architecture";
+import { ParallaxMedia } from "@/components/motion/parallax-media";
+import { CountUp } from "@/components/motion/count-up";
+import { Spotlight } from "@/components/motion/spotlight";
 
 /**
  * Bloco de um case na home: texto à esquerda, print (ou diagrama) à direita. O cartão inteiro é clicável.
@@ -44,6 +47,7 @@ export function CaseFeature({
       style={{ ["--tint" as string]: c.tint }}
       data-reveal
     >
+      <Spotlight />
       <div className="cf-text">
         <p className="label cf-kicker">
           <span className="cf-n">{n}</span>
@@ -71,7 +75,9 @@ export function CaseFeature({
         <dl className="cf-highlights">
           {c.highlights.map((h) => (
             <div key={h.label.pt}>
-              <dt className="cf-hl-value">{localizeNumber(h.value, locale)}</dt>
+              <dt className="cf-hl-value">
+                <CountUp value={localizeNumber(h.value, locale)} locale={locale} />
+              </dt>
               <dd className="cf-hl-label">{h.label[locale]}</dd>
             </div>
           ))}
@@ -91,7 +97,7 @@ export function CaseFeature({
       <div className="cf-visual">
         {c.cover ? (
           <ViewTransition name={`cover-${c.slug}`} share="morph" default="none">
-            <div className={c.cover.frame === "bare" ? "cf-shot cf-shot-bare" : "cf-shot"}>
+            <ParallaxMedia className={c.cover.frame === "bare" ? "cf-shot cf-shot-bare" : "cf-shot"}>
               <Frame
                 shot={c.cover}
                 locale={locale}
@@ -99,7 +105,7 @@ export function CaseFeature({
                 crop={c.cover.frame === "bare" ? undefined : "16 / 10"}
                 priority={flagship}
               />
-            </div>
+            </ParallaxMedia>
           </ViewTransition>
         ) : c.architecture ? (
           <div className="cf-arch">

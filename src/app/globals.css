@@ -44,6 +44,27 @@
   --breakpoint-xs: 30rem;
 }
 
+/* nomes do shadcn/ui (componentes em src/components/ui) ligados à paleta do site */
+@theme inline {
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-fg);
+  --color-card: var(--color-bg-1);
+  --color-card-foreground: var(--color-fg);
+  --color-popover: var(--color-bg-1);
+  --color-popover-foreground: var(--color-fg);
+  --color-primary: var(--color-brand);
+  --color-primary-foreground: var(--color-signal-ink);
+  --color-secondary: var(--color-bg-2);
+  --color-secondary-foreground: var(--color-fg);
+  --color-muted: var(--color-bg-2);
+  --color-muted-foreground: var(--color-fg-3);
+  --color-accent: var(--color-bg-3);
+  --color-accent-foreground: var(--color-fg);
+  --color-border: var(--color-line-2);
+  --color-input: var(--color-line-2);
+  --color-ring: var(--color-fg);
+}
+
 :root {
   color-scheme: dark;
 
@@ -70,161 +91,167 @@
    BASE
    ========================================================= */
 
-html {
-  background: var(--color-bg);
-  -webkit-text-size-adjust: 100%;
-  text-rendering: optimizeLegibility;
-  scrollbar-gutter: stable;
-  /* âncoras e foco por Tab param abaixo do cabeçalho fixo (WCAG 2.4.11) */
-  scroll-padding-top: calc(var(--header-h) + 1rem);
-}
+/* em camada base: utilitários do Tailwind (ex.: outline-none) podem sobrescrever */
+@layer base {
+  html {
+    background: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+    /* âncoras e foco por Tab param abaixo do cabeçalho fixo (WCAG 2.4.11) */
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
 
-body {
-  background: var(--color-bg);
-  color: var(--color-fg);
-  font-family: var(--font-sans);
-  font-size: var(--t-base);
-  line-height: 1.6;
-  font-variation-settings: "wdth" 100;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "ss01", "cv11";
-  min-height: 100svh;
-}
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: var(--t-base);
+    line-height: 1.6;
+    font-variation-settings: "wdth" 100;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01", "cv11";
+    min-height: 100svh;
+  }
 
-::selection {
-  background: var(--color-brand);
-  color: var(--color-signal-ink);
-}
+  ::selection {
+    background: var(--color-brand);
+    color: var(--color-signal-ink);
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-fg);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
+  :focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-img,
-video,
-canvas,
-svg {
-  display: block;
-  max-width: 100%;
-}
+  img,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
 
-/* grão sutil: tira o aspecto "plástico" do preto chapado */
-body::after {
-  content: "";
-  position: fixed;
-  inset: -50%;
-  z-index: 100;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  /* grão sutil: tira o aspecto "plástico" do preto chapado */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
 }
 
 /* =========================================================
    PRIMITIVAS
    ========================================================= */
 
-.container-x {
-  width: 100%;
-  max-width: var(--container);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
+/* em camada: classes do Tailwind no markup (ex.: normal-case, text-fg-2) vencem estas */
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
 
-.label {
-  font-family: var(--font-mono);
-  font-size: var(--t-xs);
-  line-height: 1.3;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--color-fg-3);
-}
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-fg-3);
+  }
 
-.display {
-  font-size: var(--t-display);
-  line-height: 0.86;
-  letter-spacing: -0.045em;
-  font-weight: 620;
-  font-variation-settings: "wdth" 112;
-}
+  .display {
+    font-size: var(--t-display);
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    font-weight: 620;
+    font-variation-settings: "wdth" 112;
+  }
 
-.h-section {
-  font-size: var(--t-4xl);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
-  font-weight: 600;
-  font-variation-settings: "wdth" 108;
-  text-wrap: balance;
-}
+  .h-section {
+    font-size: var(--t-4xl);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    font-variation-settings: "wdth" 108;
+    text-wrap: balance;
+  }
 
-.h-case {
-  font-size: var(--t-3xl);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-weight: 600;
-  font-variation-settings: "wdth" 106;
-  text-wrap: balance;
-}
+  .h-case {
+    font-size: var(--t-3xl);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    font-variation-settings: "wdth" 106;
+    text-wrap: balance;
+  }
 
-.lede {
-  font-size: var(--t-xl);
-  line-height: 1.3;
-  letter-spacing: -0.012em;
-  color: var(--color-fg-2);
-  text-wrap: pretty;
-}
+  .lede {
+    font-size: var(--t-xl);
+    line-height: 1.3;
+    letter-spacing: -0.012em;
+    color: var(--color-fg-2);
+    text-wrap: pretty;
+  }
 
-.prose-x {
-  font-size: var(--t-lg);
-  line-height: 1.6;
-  color: var(--color-fg-2);
-  text-wrap: pretty;
-  max-width: 64ch;
-}
+  .prose-x {
+    font-size: var(--t-lg);
+    line-height: 1.6;
+    color: var(--color-fg-2);
+    text-wrap: pretty;
+    max-width: 64ch;
+  }
 
-.prose-x strong {
-  color: var(--color-fg);
-  font-weight: 560;
-}
+  .prose-x strong {
+    color: var(--color-fg);
+    font-weight: 560;
+  }
 
-.tag {
-  display: inline-flex;
-  align-items: center;
-  height: 1.625rem;
-  padding-inline: 0.625rem;
-  border: 1px solid var(--color-line-2);
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: var(--t-2xs);
-  letter-spacing: 0.02em;
-  color: var(--color-fg-2);
-  white-space: nowrap;
-}
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    height: 1.625rem;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--color-line-2);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: var(--t-2xs);
+    letter-spacing: 0.02em;
+    color: var(--color-fg-2);
+    white-space: nowrap;
+  }
 
-.hairline {
-  height: 1px;
-  background: var(--color-line);
-}
+  .hairline {
+    height: 1px;
+    background: var(--color-line);
+  }
 
-/* link: sublinhado discreto em repouso (não depende só da cor, WCAG 1.4.1), cheio no hover */
-.link-u {
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-  text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
-  transition:
-    text-decoration-color 0.2s,
-    color 0.2s;
-}
-.link-u:hover {
-  text-decoration-color: currentColor;
+  /* link: sublinhado discreto em repouso (não depende só da cor, WCAG 1.4.1), cheio no hover */
+  .link-u {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+    transition:
+      text-decoration-color 0.2s,
+      color 0.2s;
+  }
+  .link-u:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 /* =========================================================
@@ -249,7 +276,11 @@ body::after {
   display: none;
 }
 .field[data-ready="true"] {
-  opacity: 1;
+  opacity: var(--field-fade, 1);
+}
+/* a borda de baixo do campo some no fundo (ao rolar, a câmera entra nas nuvens e o brilho não pode cortar seco) */
+.field {
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
 }
 .field-canvas {
   position: absolute;
@@ -421,24 +452,6 @@ body::after {
   transform: none;
 }
 
-.cmdk {
-  margin: 12vh auto auto;
-  width: min(36rem, calc(100vw - 2rem));
-  max-width: none;
-  max-height: none;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  overflow: visible;
-}
-.cmdk::backdrop {
-  background: oklch(0.1 0.004 25 / 0.6);
-  backdrop-filter: blur(4px);
-}
-.cmdk[open] .cmdk-panel {
-  animation: cmdk-in 0.22s var(--ease-out);
-}
 .cmdk-panel {
   overflow: hidden;
   border: 1px solid var(--color-line-2);
@@ -448,6 +461,40 @@ body::after {
   box-shadow:
     0 0 0 1px oklch(0 0 0 / 0.4),
     0 24px 80px -12px oklch(0 0 0 / 0.7);
+}
+.cmdk-panel [cmdk-group-heading] {
+  padding: 0.75rem 0.75rem 0.375rem;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-fg-3);
+}
+.cmdk-panel [cmdk-item] {
+  isolation: isolate;
+}
+/* entrada e saída dos diálogos do Radix (o Radix espera a animação de saída antes de desmontar) */
+.ui-overlay[data-state="open"] {
+  animation: ui-fade-in 0.2s var(--ease-out);
+}
+.ui-overlay[data-state="closed"] {
+  animation: ui-fade-out 0.15s ease-in forwards;
+}
+.ui-content[data-state="open"] {
+  animation: cmdk-in 0.24s var(--ease-out);
+}
+.ui-content[data-state="closed"] {
+  animation: ui-fade-out 0.12s ease-in forwards;
+}
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-fade-out {
+  to {
+    opacity: 0;
+  }
 }
 @keyframes cmdk-in {
   from {
@@ -492,6 +539,8 @@ body::after {
   pointer-events: none;
   background:
     radial-gradient(90% 70% at 0% 100%, oklch(0.145 0.004 25 / 0.9) 0%, transparent 60%),
+    /* atrás do texto da direita: os pontos não cruzam a leitura do resumo */
+    radial-gradient(42% 52% at 84% 62%, oklch(0.145 0.004 25 / 0.82) 0%, transparent 72%),
     linear-gradient(to top, var(--color-bg) 0%, transparent 26%);
 }
 /* no celular o texto ocupa quase toda a tela: o véu sobe para os pontos não passarem por cima da leitura */
@@ -500,9 +549,9 @@ body::after {
     background: linear-gradient(
       to top,
       var(--color-bg) 0%,
-      oklch(0.16 0.004 25 / 0.92) 52%,
-      oklch(0.16 0.004 25 / 0.55) 66%,
-      transparent 82%
+      oklch(0.16 0.004 25 / 0.92) 46%,
+      oklch(0.16 0.004 25 / 0.55) 56%,
+      transparent 68%
     );
   }
 }
@@ -610,11 +659,26 @@ body::after {
     gap: 4rem;
   }
 }
-.hero-name span {
+/* o nome sobe de dentro de uma máscara ao carregar (CSS puro: não espera o JS nem pisca) */
+.hero-line {
   display: block;
+  overflow-x: visible;
+  overflow-y: clip;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
 }
-.hero-name span:last-child {
+.hero-line > span {
+  display: block;
+  animation: hero-rise 1.25s var(--ease-out) both;
+}
+.hero-line:last-child > span {
   color: var(--color-fg-2);
+  animation-delay: 0.08s;
+}
+@keyframes hero-rise {
+  from {
+    translate: 0 105%;
+  }
 }
 .hero-lede {
   font-size: var(--t-lg);
@@ -686,6 +750,14 @@ body::after {
 .hero-index-title {
   font-weight: 500;
   text-wrap: balance;
+}
+/* no desktop o índice é uma linha por projeto (o nome inteiro fica no link e no title) */
+@media (min-width: 64rem) {
+  .hero-index-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 @media (max-width: 47.99rem) {
   .hero-index-link {
@@ -1719,24 +1791,6 @@ body::after {
   background: var(--color-brand);
   color: var(--color-signal-ink);
 }
-.btn-signal {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 3.5rem;
-  padding-inline: 1.6rem;
-  border-radius: 999px;
-  background: var(--color-brand);
-  color: var(--color-signal-ink);
-  font-weight: 600;
-  transition: transform 0.15s, box-shadow 0.3s;
-}
-.btn-signal:hover {
-  box-shadow: 0 0 40px -6px oklch(0.55 0.2 28 / 0.7);
-}
-.btn-signal:active {
-  transform: scale(0.97);
-}
 .contact-else {
   display: flex;
   flex-wrap: wrap;
@@ -1789,13 +1843,6 @@ body::after {
 }
 .contact-card .copy-email:hover {
   border-color: var(--color-fg-3);
-}
-.contact-card .btn-signal {
-  background: var(--color-bg);
-  color: var(--color-fg);
-}
-.contact-card .btn-signal:hover {
-  box-shadow: 0 0 0 2px var(--color-fg);
 }
 .contact-card :focus-visible {
   outline-color: var(--color-signal-ink);
@@ -2204,30 +2251,6 @@ body::after {
   align-items: center;
   gap: 0.75rem;
 }
-.btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  padding-inline: 1.1rem;
-  border: 1px solid var(--color-line-2);
-  border-radius: 999px;
-  font-weight: 500;
-  font-size: var(--t-sm);
-  color: var(--color-fg-2);
-  cursor: pointer;
-  transition:
-    color 0.2s,
-    border-color 0.2s,
-    scale 0.12s var(--ease-out);
-}
-.btn-ghost:hover {
-  color: var(--color-fg);
-  border-color: var(--color-fg-3);
-}
-.btn-ghost:active {
-  scale: 0.97;
-}
 .cv-sheet {
   --ink: oklch(0.2 0.006 25);
   --ink-2: oklch(0.38 0.006 25);
@@ -2433,7 +2456,8 @@ body::after {
   .skip-link,
   .cv-toolbar,
   .no-print,
-  .cmdk {
+  .cmdk-panel,
+  .ui-overlay {
     display: none !important;
   }
   .cv-page {
@@ -2557,8 +2581,31 @@ body::after {
   .case-contact,
   .case-next,
   .arch-buttons,
-  .arch-steps {
+  .arch-steps,
+  .arch-text {
     display: none !important;
+  }
+  /* capa inteira numa página, rótulo junto do conteúdo, diagrama sem rolagem lateral */
+  .case-page .case-cover,
+  .case-page .case-highlights,
+  .case-page .case-metrics {
+    break-inside: avoid;
+  }
+  .case-page .case-block-label {
+    break-after: avoid;
+  }
+  .case-page .arch-scroll {
+    overflow: visible !important;
+  }
+  .case-page .arch-svg {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .case-print-by {
+    display: block !important;
+    margin-top: 0.75rem;
+    font-size: 9pt;
+    color: #555;
   }
   .case-page .tag {
     border-color: #bbb;
@@ -2566,15 +2613,9 @@ body::after {
   }
 }
 
-/* na barra do currículo os dois botões têm a mesma altura, mais compacta */
-.cv-actions .btn-signal {
-  min-height: 2.75rem;
-  padding-inline: 1.2rem;
-  font-size: var(--t-sm);
-}
 
 /* =========================================================
-   AMPLIAR PRINT (lightbox com <dialog>)
+   AMPLIAR PRINT (lightbox com Radix Dialog)
    ========================================================= */
 
 .zoom {
@@ -2586,7 +2627,7 @@ body::after {
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  padding: 0.75rem;
+  padding: 0.6rem;
   border-radius: var(--radius-md, 0.75rem);
   cursor: zoom-in;
 }
@@ -2594,10 +2635,14 @@ body::after {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.35rem 0.65rem;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  justify-content: center;
+  padding: 0.3rem 0.6rem;
   border: 1px solid var(--color-line-2);
   border-radius: 999px;
   background: color-mix(in oklch, var(--color-bg) 82%, transparent);
+  backdrop-filter: blur(6px);
   color: var(--color-fg-2);
   opacity: 0;
   translate: 0 0.25rem;
@@ -2610,57 +2655,66 @@ body::after {
   opacity: 1;
   translate: 0 0;
 }
-/* no toque não há hover: a dica fica sempre visível */
+/* no toque não há hover: fica só o ícone, pequeno, no canto (não cobre o print) */
 @media (hover: none) {
   .zoom-hint {
     opacity: 1;
     translate: 0 0;
+    padding: 0.3rem;
+  }
+  .zoom-hint-text {
+    display: none;
   }
 }
 .zoom-dialog {
-  width: 100vw;
-  max-width: 100vw;
-  height: 100dvh;
-  max-height: 100dvh;
-  margin: 0;
-  padding: clamp(0.75rem, 3vw, 2rem);
-  border: 0;
-  background: oklch(0.12 0.004 25 / 0.96);
-  color: var(--color-fg);
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.zoom-dialog::backdrop {
-  background: oklch(0.1 0.004 25 / 0.7);
-}
-.zoom-dialog[open] {
+  inset: 0;
   display: grid;
-  grid-template-rows: auto 1fr;
-  justify-items: center;
-  gap: 1rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: oklch(0.12 0.004 25 / 0.94);
 }
 .zoom-bar {
-  justify-self: end;
-  position: sticky;
-  top: 0;
-  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding: clamp(0.75rem, 2vw, 1.25rem) clamp(0.75rem, 3vw, 2rem) 0.5rem;
+}
+.zoom-stage {
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 clamp(0.75rem, 3vw, 2rem) clamp(0.75rem, 3vw, 2rem);
 }
 .zoom-img {
-  width: auto;
-  height: auto;
-  max-width: min(100%, 1600px);
   border-radius: 0.5rem;
-  cursor: zoom-out;
+  box-shadow: 0 30px 80px -20px oklch(0 0 0 / 0.8);
 }
-/* em tela larga a imagem cabe inteira; no celular ela ocupa a largura e rola */
+/* tela larga: cabe inteira */
 @media (min-width: 64rem) {
   .zoom-img {
+    width: auto;
+    height: auto;
+    max-width: min(100%, 1600px);
     max-height: calc(100dvh - 6rem);
     object-fit: contain;
   }
 }
-html:has(dialog[open]) {
-  overflow: hidden;
+/* celular e tablet: o print abre pela altura e rola de lado, para ler de verdade */
+@media (max-width: 63.99rem) {
+  .zoom-stage {
+    place-items: center start;
+  }
+  .zoom-img {
+    width: auto;
+    max-width: none;
+    height: min(78dvh, 46rem);
+  }
+  .zoom-stage[data-tall] {
+    place-items: start center;
+  }
+  .zoom-stage[data-tall] .zoom-img {
+    width: min(100%, 26rem);
+    height: auto;
+  }
 }
 @media print {
   .zoom-btn,
@@ -2707,4 +2761,26 @@ html:has(dialog[open]) {
 .cf-hl-value,
 .cf-sector-state {
   font-variant-numeric: tabular-nums;
+}
+
+/* luz que segue o cursor nos cartões de case (Motion) */
+.case-feature {
+  isolation: isolate;
+}
+.spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* contagem dos números: largura fixa por dígito, sem a linha tremer */
+.count-up {
+  font-variant-numeric: tabular-nums;
+}
+
+/* autoria só no papel: o case impresso precisa dizer de quem é */
+.case-print-by {
+  display: none;
 }

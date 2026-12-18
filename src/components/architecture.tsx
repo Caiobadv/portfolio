@@ -5,6 +5,10 @@ import clsx from "clsx";
 import type { Architecture, ArchitectureNode } from "@/content/types";
 import type { Locale } from "@/i18n/config";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { gsap, ScrollTrigger, useGSAP } from "@/components/motion/gsap";
+
+/** Tela larga e alta o bastante para fixar o diagrama enquanto a rolagem conta a história. */
+const SCROLLY = "(min-width: 64rem) and (min-height: 700px) and (prefers-reduced-motion: no-preference)";
 
 const CELL_W = 228;
 const CELL_H = 124;
@@ -63,6 +67,38 @@ export function ArchitectureDiagram({ data, locale, tint, mode = "interactive", 
   const reduced = useReducedMotion();
   const root = useRef<HTMLDivElement>(null);
   const touched = useRef(false);
+  // no desktop o diagrama fica fixo e cada trecho de rolagem acende um passo (scroll storytelling)
+  const [scrolly, setScrolly] = useState(false);
+  const scrollyRef = useRef(false);
+
+  useGSAP(
+    () => {
+      const el = root.current;
+      if (mode !== "interactive" || !el) return;
+      const mm = gsap.matchMedia();
+      mm.add(SCROLLY, () => {
+        scrollyRef.current = true;
+        setScrolly(true);
+        setPlaying(false);
+        const st = ScrollTrigger.create({
+          trigger: el,
+          start: "top top+=88",
+          end: `+=${total * 38}%`,
+          pin: true,
+          anticipatePin: 1,
+          onUpdate: (self) => setStep(Math.min(total, 1 + Math.floor(self.progress * total * 0.999))),
+          onLeaveBack: () => setStep(0),
+        });
+        return () => {
+          st.kill();
+          scrollyRef.current = false;
+          setScrolly(false);
+        };
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [mode, total] },
+  );
 
   // começa a tocar sozinho quando aparece na tela (uma vez), se o usuário não mexeu
   useEffect(() => {
@@ -71,6 +107,7 @@ export function ArchitectureDiagram({ data, locale, tint, mode = "interactive", 
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
+        if (scrollyRef.current) return;
         if (e.isIntersecting && !touched.current) {
           setStep((s) => (s === 0 ? 1 : s));
           setPlaying(true);
@@ -114,6 +151,7 @@ export function ArchitectureDiagram({ data, locale, tint, mode = "interactive", 
     <div
       ref={root}
       className={clsx("arch", mode === "static" && "arch-static")}
+      data-scrolly={scrolly || undefined}
       style={{ ["--tint" as string]: tint }}
     >
       {/* no celular o diagrama rola de lado: a área precisa de foco para quem usa teclado */}
@@ -228,6 +266,7 @@ export function ArchitectureDiagram({ data, locale, tint, mode = "interactive", 
             <button
               type="button"
               className="arch-btn"
+              hidden={scrolly}
               onClick={() => {
                 touched.current = true;
                 if (playing) setPlaying(false);

@@ -4,14 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 
-/** Mapeia a URL atual para o outro idioma: /projetos/x <-> /en/projects/x, /cv <-> /en/cv */
+/**
+ * Mapeia a URL atual para o outro idioma: /projetos/x <-> /en/projects/x, /cv <-> /en/cv.
+ * O usePathname devolve o caminho interno nas páginas reescritas (/pt/work/x), então
+ * primeiro tira o idioma e normaliza o segmento do case.
+ */
 export function otherLocalePath(pathname: string, locale: Locale) {
-  if (locale === "en") {
-    const rest = pathname.replace(/^\/en(?=\/|$)/, "") || "/";
-    return rest.replace(/^\/projects\//, "/projetos/");
-  }
-  if (pathname === "/") return "/en";
-  return `/en${pathname.replace(/^\/projetos\//, "/projects/")}`;
+  const rest = (pathname.replace(/^\/(pt|en)(?=\/|$)/, "") || "/").replace(/^\/(work|projetos|projects)\//, "\u0000/");
+  if (locale === "en") return rest.replace("\u0000/", "/projetos/");
+  const en = rest.replace("\u0000/", "/projects/");
+  return en === "/" ? "/en" : `/en${en}`;
 }
 
 /** Seção visível agora (para trocar de idioma sem voltar ao topo). Os ids são iguais nos dois idiomas. */

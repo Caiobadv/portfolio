@@ -32,6 +32,11 @@ for (const path of pages) {
     );
     expect(unsafe).toEqual([]);
 
+    // o link de idioma aponta para a página certa (sem 404 nem redirect), inclusive em nova aba
+    const other = await page.locator("header a[hreflang]").getAttribute("href");
+    const alt = await page.request.get(other!, { maxRedirects: 0 });
+    expect(alt.status(), `${path} -> ${other}`).toBe(200);
+
     expect(errors).toEqual([]);
   });
 }
@@ -70,8 +75,12 @@ test("o menu de comando abre pelo teclado e devolve o foco", async ({ page }, in
   test.skip(info.project.name === "mobile", "atalho de teclado é coisa de desktop");
   await page.goto("/");
   await page.keyboard.press("ControlOrMeta+k");
-  const dialog = page.locator("dialog[open]");
+  const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+  await expect(page.getByRole("combobox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press("ControlOrMeta+k");
   await page.keyboard.type("vitrine");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/projetos\/vitrine$/);
@@ -132,4 +141,15 @@ test("404 não entra em loop de prefetch", async ({ page }) => {
     expect(n, path).toBeLessThan(60);
     page.removeAllListeners("request");
   }
+});
+
+test("no celular o Menu abre sem subir o teclado e tem botão de fechar", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "só no toque");
+  await page.goto("/");
+  await page.locator("header button").last().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole("combobox")).not.toBeFocused();
+  await dialog.getByRole("button").first().click();
+  await expect(dialog).toBeHidden();
 });
